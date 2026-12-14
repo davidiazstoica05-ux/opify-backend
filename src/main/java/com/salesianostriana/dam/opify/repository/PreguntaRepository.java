@@ -9,7 +9,7 @@ import java.util.Optional;
 
 public interface PreguntaRepository extends JpaRepository<Pregunta, Long> {
 
-    @EntityGraph("Pregunta.conRespuestas")
+    @EntityGraph("Pregunta.conOpciones")
     @Query("select p from Pregunta p where p.id = :id")
-    Optional<Pregunta> findConRespuestasById(Long id);
+    Optional<Pregunta> findConOpcionesById(Long id);
 }

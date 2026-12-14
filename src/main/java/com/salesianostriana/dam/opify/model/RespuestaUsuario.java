@@ -9,7 +9,7 @@ import java.util.Set;
 
 /**
  * Lo que ha contestado el usuario a UNA pregunta dentro de una realización.
- * Sirve para pintar la corrección (U5). Si respuestasMarcadas está vacío,
+ * Sirve para pintar la corrección (U5). Si opcionesMarcadas está vacío,
  * la pregunta se dejó en blanco.
  */
 @Entity
@@ -30,9 +30,9 @@ public class RespuestaUsuario extends BaseEntity {
     @ManyToMany
     @JoinTable(name = "respuesta_usuario_marcada",
             joinColumns = @JoinColumn(name = "respuesta_usuario_id"),
-            inverseJoinColumns = @JoinColumn(name = "respuesta_id"))
+            inverseJoinColumns = @JoinColumn(name = "opcion_id"))
     @Builder.Default
-    private Set<Respuesta> respuestasMarcadas = new HashSet<>();
+    private Set<Opcion> opcionesMarcadas = new HashSet<>();
 
     private boolean correcta;
 
