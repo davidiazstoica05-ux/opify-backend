@@ -5,7 +5,9 @@ Este documento es **el contrato entre el back y el front**. Las interfaces de
 Si cambiáis un DTO, cambiad las dos cosas en el mismo sprint y avisad al equipo.
 
 - Base URL en desarrollo: `http://localhost:8080`
-- Autenticación: cabecera `Authorization: Bearer <token>` (salvo registro y login).
+- Autenticación: **pendiente** (issue "Registro + login + JWT"). Hasta entonces todos los
+  endpoints son públicos. Cuando exista, irá en la cabecera `Authorization: Bearer <token>`
+  (salvo registro y login) y la columna "Rol" de estas tablas dirá quién puede llamar a cada uno.
 - Fechas: ISO-8601 sin zona (`2026-12-14T16:00:59`).
 - Errores: siempre **Problem Details** (`application/problem+json`):
   `{ type, title, status, detail, instance, errores? }`. `errores` solo aparece en
@@ -19,10 +21,10 @@ Leyenda de estado: ✅ implementado en la base · ⬜ pendiente (una issue cada 
 
 | Estado | Método | Ruta | Rol | Body | Respuesta | Pantalla |
 |---|---|---|---|---|---|---|
-| ✅ | POST | `/auth/register` | público | `RegisterRequest` | 201 `UsuarioResponse` | Registro |
-| ✅ | POST | `/auth/login` | público | `LoginRequest` | `LoginResponse` | Login |
-| ✅ | GET | `/auth/me` | autenticado | – | `UsuarioResponse` | U9 |
-| ✅ | PUT | `/auth/password` | autenticado | `ChangePasswordRequest` | 204 | U9 |
+| ⬜ | POST | `/auth/register` | público | `RegisterRequest` | 201 `UsuarioResponse` | Registro |
+| ⬜ | POST | `/auth/login` | público | `LoginRequest` | `LoginResponse` | Login |
+| ⬜ | GET | `/auth/me` | autenticado | – | `UsuarioResponse` | U9 |
+| ⬜ | PUT | `/auth/password` | autenticado | `ChangePasswordRequest` | 204 | U9 |
 | ⬜ | PUT | `/auth/me` | autenticado | `UpdatePerfilRequest` | `UsuarioResponse` | U9 |
 | ⬜ | DELETE | `/auth/me` | USER | – | 204 (baja de la cuenta) | U10 |
 
@@ -30,7 +32,7 @@ Leyenda de estado: ✅ implementado en la base · ⬜ pendiente (una issue cada 
 
 | Estado | Método | Ruta | Rol | Body | Respuesta | Pantalla |
 |---|---|---|---|---|---|---|
-| ✅ | GET | `/tests` | autenticado (USER solo ve publicados) | – | `PageResponse<TestResumenResponse>` | U2, A2 |
+| ✅ | GET | `/tests` | autenticado (USER solo ve publicados; hoy devuelve todos) | – | `PageResponse<TestResumenResponse>` | U2, A2 |
 | ✅ | GET | `/tests/{id}` | autenticado | – | `TestDetalleResponse` | U3, A3 |
 | ⬜ | GET | `/tests?q=&etiqueta=` | autenticado | – | filtros por texto y etiqueta | U2, A2 |
 | ⬜ | POST | `/tests` | ADMIN | `TestRequest` | 201 `TestDetalleResponse` | A4 |
@@ -46,6 +48,9 @@ Leyenda de estado: ✅ implementado en la base · ⬜ pendiente (una issue cada 
 | ⬜ | POST | `/preguntas` | ADMIN | `PreguntaRequest` | 201 `PreguntaResponse` | A8 |
 | ⬜ | PUT | `/preguntas/{id}` | ADMIN | `PreguntaRequest` | `PreguntaResponse` | A8 |
 | ⬜ | DELETE | `/preguntas/{id}` | ADMIN | – | 204 (409 si está en algún test) | A9 |
+
+> Ojo con los nombres: `Opcion` es cada una de las alternativas (A, B, C, D) de una pregunta.
+> Lo que contesta el usuario es `RespuestaUsuario`.
 
 ## Etiquetas
 
@@ -97,6 +102,6 @@ Leyenda de estado: ✅ implementado en la base · ⬜ pendiente (una issue cada 
 - **Borrar un test con realizaciones**: ¿se impide (409) o se borran en cascada? Hoy la FK lo impide.
 - **Borrar una pregunta que está en algún test**: propuesta → 409 (`TestPreguntaRepository.existsByPreguntaId`).
 - **Corrección**: una pregunta es correcta si el conjunto marcado es exactamente el de correctas.
-  Fallo = marcada pero no exacta → resta `puntuacion * penalizacionFallo.factor`. En blanco = 0.
+  Fallo = ha marcado opciones pero no exactamente las correctas → resta `puntuacion * penalizacionFallo.factor`. En blanco = 0.
   Nota = `max(0, obtenida) / máxima * 10`, redondeada a 2 decimales.
 - **Baja de cuenta (U10)**: ¿borrado físico o `activo = false`? Propuesta: `activo = false`.

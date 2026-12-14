@@ -9,5 +9,5 @@ public record PreguntaEnCursoResponse(
         String enunciado,
         double puntuacion,
         boolean multiple,
-        List<OpcionResponse> opciones
+        List<OpcionEnCursoResponse> opciones
 ) {}

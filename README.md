@@ -6,7 +6,7 @@ Proyecto interdisciplinar de 2º DAM (Salesianos Triana). El front está en el r
 ## Stack
 
 - Java 21 · Spring Boot 4.2 (Web MVC, Data JPA, Security, Validation)
-- JWT con `jjwt` · roles `USER` y `ADMIN`
+- Spring Security (de momento todo público: el login con JWT es una issue pendiente) · roles `USER` y `ADMIN`
 - H2 en memoria (perfil `dev`) · PostgreSQL (perfil `prod`)
 - Lombok
 
@@ -22,6 +22,8 @@ mvnw.cmd spring-boot:run        # Windows
 Arranca en `http://localhost:8080` con el perfil `dev`: base de datos H2 en memoria
 que se rellena con datos de prueba en cada arranque (`config/DataSeed.java`).
 
+Usuarios de prueba (servirán cuando esté el login):
+
 | Usuario | Contraseña | Rol |
 |---|---|---|
 | `admin` | `admin1234` | ADMIN |
@@ -32,21 +34,18 @@ Consola de la BD: `http://localhost:8080/h2-console` (JDBC URL `jdbc:h2:mem:opif
 
 ### Probar que funciona
 
-```bash
-# 1. Login: copia el "token" de la respuesta
-curl -X POST localhost:8080/auth/login -H "Content-Type: application/json" \
-     -d '{"username":"user","password":"user1234"}'
+Con el navegador o Postman (de momento no hace falta token):
 
-# 2. Listado de tests con el token
-curl localhost:8080/tests -H "Authorization: Bearer <token>"
-```
+- `GET http://localhost:8080/tests` → listado paginado de tests
+- `GET http://localhost:8080/tests/1` → ficha de un test con sus preguntas
+- `GET http://localhost:8080/etiquetas` → todas las etiquetas
+- `GET http://localhost:8080/admin/resumen` → contadores del panel
 
 ## Perfil de producción
 
 ```bash
 SPRING_PROFILES_ACTIVE=prod \
 DB_URL=jdbc:postgresql://localhost:5432/opify DB_USER=opify DB_PASSWORD=... \
-OPIFY_JWT_SECRET=<base64 de 48 bytes aleatorios> \
 ./mvnw spring-boot:run
 ```
 
@@ -61,7 +60,7 @@ src/main/java/com/salesianostriana/dam/opify
 ├── dto/          Records de entrada (*Request) y salida (*Response). Nunca se devuelve una entidad
 ├── service/      Lógica de negocio y mapeo entidad -> DTO (dentro de @Transactional)
 ├── controller/   Endpoints REST
-├── security/     JWT, filtro, configuración y respuestas 401/403
+├── security/     SecurityConfig provisional (todo permitAll, CORS y PasswordEncoder)
 ├── error/        Excepciones propias y GlobalExceptionHandler (Problem Details)
 └── config/       DataSeed (solo perfil dev)
 ```
@@ -74,14 +73,15 @@ Usuario 1──N Realizacion N──1 Test N──M Etiqueta
    │              1               1
    │              N               N
    │       RespuestaUsuario   TestPregunta (puntuacion, orden)
-   │         N──M Respuesta       N
+   │         N──M Opcion          N
    │                              1
-   └──1 N Favorito N 1── Test   Pregunta 1──N Respuesta (correcta)
+   └──1 N Favorito N 1── Test   Pregunta 1──N Opcion (correcta)
 ```
 
 - **TestPregunta**: entidad intermedia. La pregunta vive en un banco reutilizable y su
   puntuación depende del test, por eso va en la asociación.
 - **Favorito**: entidad intermedia Usuario–Test con `fechaAnadido`.
+- **Opcion**: cada alternativa (A, B, C, D) de una pregunta; una o varias son correctas.
 - **RespuestaUsuario**: lo que marcó el usuario en cada pregunta de una realización (para la corrección).
 
 ## Contrato de la API

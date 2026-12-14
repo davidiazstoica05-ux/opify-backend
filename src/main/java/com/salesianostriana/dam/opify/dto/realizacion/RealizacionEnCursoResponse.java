@@ -3,7 +3,7 @@ package com.salesianostriana.dam.opify.dto.realizacion;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** Respuesta al empezar un test (U4). */
+/** Respuesta de la API al empezar un test (U4). */
 public record RealizacionEnCursoResponse(
         Long id,
         Long testId,

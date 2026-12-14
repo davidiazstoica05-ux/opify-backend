@@ -1,6 +1,6 @@
 package com.salesianostriana.dam.opify.dto.realizacion;
 
-import com.salesianostriana.dam.opify.dto.pregunta.RespuestaResponse;
+import com.salesianostriana.dam.opify.dto.pregunta.OpcionResponse;
 
 import java.util.List;
 import java.util.Set;
@@ -10,8 +10,8 @@ public record RespuestaUsuarioResponse(
         Long preguntaId,
         String enunciado,
         String explicacion,
-        List<RespuestaResponse> opciones,
-        Set<Long> respuestasMarcadas,
+        List<OpcionResponse> opciones,
+        Set<Long> opcionesMarcadas,
         boolean correcta,
         double puntos
 ) {}

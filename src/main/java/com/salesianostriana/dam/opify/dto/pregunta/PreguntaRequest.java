@@ -9,10 +9,10 @@ import java.util.List;
 /**
  * Crear o editar una pregunta del banco (A8).
  * Regla de negocio a validar en el servicio (o con una anotación propia):
- * al menos 2 respuestas y al menos 1 correcta.
+ * al menos 2 opciones y al menos 1 correcta.
  */
 public record PreguntaRequest(
         @NotBlank @Size(max = 1000) String enunciado,
         @Size(max = 2000) String explicacion,
-        @Size(min = 2) List<@Valid RespuestaRequest> respuestas
+        @Size(min = 2) List<@Valid OpcionRequest> opciones
 ) {}

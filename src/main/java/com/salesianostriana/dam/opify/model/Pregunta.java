@@ -17,7 +17,7 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @SuperBuilder
-@NamedEntityGraph(name = "Pregunta.conRespuestas", attributeNodes = @NamedAttributeNode("respuestas"))
+@NamedEntityGraph(name = "Pregunta.conOpciones", attributeNodes = @NamedAttributeNode("opciones"))
 public class Pregunta extends BaseEntity {
 
     @Column(nullable = false, length = 1000)
@@ -31,21 +31,21 @@ public class Pregunta extends BaseEntity {
     @OrderBy("orden ASC")
     @BatchSize(size = 50)
     @Builder.Default
-    private List<Respuesta> respuestas = new ArrayList<>();
+    private List<Opcion> opciones = new ArrayList<>();
 
-    public void addRespuesta(Respuesta respuesta) {
-        respuesta.setPregunta(this);
-        respuesta.setOrden(respuestas.size() + 1);
-        respuestas.add(respuesta);
+    public void addOpcion(Opcion opcion) {
+        opcion.setPregunta(this);
+        opcion.setOrden(opciones.size() + 1);
+        opciones.add(opcion);
     }
 
-    public void removeRespuesta(Respuesta respuesta) {
-        respuestas.remove(respuesta);
-        respuesta.setPregunta(null);
+    public void removeOpcion(Opcion opcion) {
+        opciones.remove(opcion);
+        opcion.setPregunta(null);
     }
 
-    /** No se guarda: se deduce del nº de respuestas correctas. */
+    /** No se guarda: se deduce del nº de opciones correctas. */
     public boolean isMultiple() {
-        return respuestas.stream().filter(Respuesta::isCorrecta).count() > 1;
+        return opciones.stream().filter(Opcion::isCorrecta).count() > 1;
     }
 }
