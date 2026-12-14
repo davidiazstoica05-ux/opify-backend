@@ -1,0 +1,102 @@
+# Contrato de la API de Opify (v1.0)
+
+Este documento es **el contrato entre el back y el front**. Las interfaces de
+`opify-frontend/src/app/core/models` copian exactamente estos DTOs.
+Si cambiáis un DTO, cambiad las dos cosas en el mismo sprint y avisad al equipo.
+
+- Base URL en desarrollo: `http://localhost:8080`
+- Autenticación: cabecera `Authorization: Bearer <token>` (salvo registro y login).
+- Fechas: ISO-8601 sin zona (`2026-12-14T16:00:59`).
+- Errores: siempre **Problem Details** (`application/problem+json`):
+  `{ type, title, status, detail, instance, errores? }`. `errores` solo aparece en
+  los 400 de validación: `[{ campo, mensaje }]`.
+- Listados paginados: `?page=0&size=10&sort=campo,asc` y devuelven `PageResponse<T>`:
+  `{ content, page, size, totalElements, totalPages, first, last }`.
+
+Leyenda de estado: ✅ implementado en la base · ⬜ pendiente (una issue cada uno).
+
+## Auth y perfil
+
+| Estado | Método | Ruta | Rol | Body | Respuesta | Pantalla |
+|---|---|---|---|---|---|---|
+| ✅ | POST | `/auth/register` | público | `RegisterRequest` | 201 `UsuarioResponse` | Registro |
+| ✅ | POST | `/auth/login` | público | `LoginRequest` | `LoginResponse` | Login |
+| ✅ | GET | `/auth/me` | autenticado | – | `UsuarioResponse` | U9 |
+| ✅ | PUT | `/auth/password` | autenticado | `ChangePasswordRequest` | 204 | U9 |
+| ⬜ | PUT | `/auth/me` | autenticado | `UpdatePerfilRequest` | `UsuarioResponse` | U9 |
+| ⬜ | DELETE | `/auth/me` | USER | – | 204 (baja de la cuenta) | U10 |
+
+## Tests
+
+| Estado | Método | Ruta | Rol | Body | Respuesta | Pantalla |
+|---|---|---|---|---|---|---|
+| ✅ | GET | `/tests` | autenticado (USER solo ve publicados) | – | `PageResponse<TestResumenResponse>` | U2, A2 |
+| ✅ | GET | `/tests/{id}` | autenticado | – | `TestDetalleResponse` | U3, A3 |
+| ⬜ | GET | `/tests?q=&etiqueta=` | autenticado | – | filtros por texto y etiqueta | U2, A2 |
+| ⬜ | POST | `/tests` | ADMIN | `TestRequest` | 201 `TestDetalleResponse` | A4 |
+| ⬜ | PUT | `/tests/{id}` | ADMIN | `TestRequest` | `TestDetalleResponse` | A4 |
+| ⬜ | DELETE | `/tests/{id}` | ADMIN | – | 204 | A5 |
+
+## Preguntas (banco)
+
+| Estado | Método | Ruta | Rol | Body | Respuesta | Pantalla |
+|---|---|---|---|---|---|---|
+| ⬜ | GET | `/preguntas` | ADMIN | – | `PageResponse<PreguntaResponse>` | A6 |
+| ⬜ | GET | `/preguntas/{id}` | ADMIN | – | `PreguntaResponse` | A7 |
+| ⬜ | POST | `/preguntas` | ADMIN | `PreguntaRequest` | 201 `PreguntaResponse` | A8 |
+| ⬜ | PUT | `/preguntas/{id}` | ADMIN | `PreguntaRequest` | `PreguntaResponse` | A8 |
+| ⬜ | DELETE | `/preguntas/{id}` | ADMIN | – | 204 (409 si está en algún test) | A9 |
+
+## Etiquetas
+
+| Estado | Método | Ruta | Rol | Body | Respuesta | Pantalla |
+|---|---|---|---|---|---|---|
+| ✅ | GET | `/etiquetas` | autenticado | – | `EtiquetaResponse[]` | A10, filtros |
+| ⬜ | POST | `/etiquetas` | ADMIN | `EtiquetaRequest` | 201 `EtiquetaResponse` | A10 |
+| ⬜ | PUT | `/etiquetas/{id}` | ADMIN | `EtiquetaRequest` | `EtiquetaResponse` | A10 |
+| ⬜ | DELETE | `/etiquetas/{id}` | ADMIN | – | 204 | A11 |
+
+## Realizaciones
+
+| Estado | Método | Ruta | Rol | Body | Respuesta | Pantalla |
+|---|---|---|---|---|---|---|
+| ⬜ | POST | `/tests/{id}/realizaciones` | USER | – | 201 `RealizacionEnCursoResponse` | U4 |
+| ⬜ | POST | `/realizaciones/{id}/finalizar` | USER (dueño) | `FinalizarRealizacionRequest` | `RealizacionDetalleResponse` | U4 → U5 |
+| ⬜ | GET | `/realizaciones/mias` | USER | – | `PageResponse<RealizacionResumenResponse>` | U6 |
+| ⬜ | GET | `/realizaciones/{id}` | dueño o ADMIN | – | `RealizacionDetalleResponse` | U5 |
+| ⬜ | DELETE | `/realizaciones/{id}` | dueño o ADMIN | – | 204 | U7, A13 |
+| ⬜ | GET | `/admin/realizaciones` | ADMIN | – | `PageResponse<RealizacionResumenResponse>` | A12 |
+
+## Favoritos
+
+| Estado | Método | Ruta | Rol | Body | Respuesta | Pantalla |
+|---|---|---|---|---|---|---|
+| ⬜ | GET | `/favoritos` | USER | – | `PageResponse<FavoritoResponse>` | U11 |
+| ⬜ | PUT | `/favoritos/{testId}` | USER | – | 204 (idempotente) | U2, U3 |
+| ⬜ | DELETE | `/favoritos/{testId}` | USER | – | 204 | U2, U3, U11 |
+
+## Estadísticas y panel
+
+| Estado | Método | Ruta | Rol | Body | Respuesta | Pantalla |
+|---|---|---|---|---|---|---|
+| ⬜ | GET | `/estadisticas/mias` | USER | – | `EstadisticasResponse` | U1, U8 |
+| ✅ | GET | `/admin/resumen` | ADMIN | – | `AdminResumenResponse` | A1 |
+
+## Usuarios (gestión ADMIN)
+
+| Estado | Método | Ruta | Rol | Body | Respuesta | Pantalla |
+|---|---|---|---|---|---|---|
+| ⬜ | GET | `/usuarios` | ADMIN | – | `PageResponse<UsuarioResponse>` | A14 |
+| ⬜ | GET | `/usuarios/{id}` | ADMIN | – | `UsuarioResponse` | A15 |
+| ⬜ | POST | `/usuarios` | ADMIN | `UsuarioRequest` | 201 `UsuarioResponse` | A16 |
+| ⬜ | PUT | `/usuarios/{id}` | ADMIN | `UsuarioRequest` | `UsuarioResponse` | A16 |
+| ⬜ | DELETE | `/usuarios/{id}` | ADMIN | – | 204 | A17 |
+
+## Reglas de negocio que hay que decidir al implementar
+
+- **Borrar un test con realizaciones**: ¿se impide (409) o se borran en cascada? Hoy la FK lo impide.
+- **Borrar una pregunta que está en algún test**: propuesta → 409 (`TestPreguntaRepository.existsByPreguntaId`).
+- **Corrección**: una pregunta es correcta si el conjunto marcado es exactamente el de correctas.
+  Fallo = marcada pero no exacta → resta `puntuacion * penalizacionFallo.factor`. En blanco = 0.
+  Nota = `max(0, obtenida) / máxima * 10`, redondeada a 2 decimales.
+- **Baja de cuenta (U10)**: ¿borrado físico o `activo = false`? Propuesta: `activo = false`.

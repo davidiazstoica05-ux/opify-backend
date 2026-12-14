@@ -1,0 +1,195 @@
+package com.salesianostriana.dam.opify.config;
+
+import com.salesianostriana.dam.opify.model.*;
+import com.salesianostriana.dam.opify.repository.*;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Profile;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.Set;
+
+/**
+ * Datos de prueba. SOLO se ejecuta con el perfil "dev" (la BD es H2 en memoria,
+ * así que se vuelve a cargar en cada arranque). En "prod" no existe este bean.
+ *
+ * Lo hacemos en Java en vez de en data.sql para que las contraseñas se cifren con
+ * el mismo PasswordEncoder que usa la app y para que las relaciones se monten
+ * con los métodos helper de las entidades.
+ *
+ * Usuarios: admin / admin1234 (ADMIN), user / user1234 (USER), lucia / lucia1234 (USER)
+ */
+@Slf4j
+@Component
+@Profile("dev")
+@RequiredArgsConstructor
+public class DataSeed implements ApplicationRunner {
+
+    private final UsuarioRepository usuarioRepository;
+    private final EtiquetaRepository etiquetaRepository;
+    private final PreguntaRepository preguntaRepository;
+    private final TestRepository testRepository;
+    private final RealizacionRepository realizacionRepository;
+    private final FavoritoRepository favoritoRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    @Override
+    @Transactional
+    public void run(ApplicationArguments args) {
+        // ---------- Usuarios ----------
+        Usuario admin = usuarioRepository.save(Usuario.builder()
+                .nombre("Ana").apellidos("Admin").username("admin").email("admin@opify.dam")
+                .password(passwordEncoder.encode("admin1234")).rol(Rol.ADMIN).build());
+        Usuario user = usuarioRepository.save(Usuario.builder()
+                .nombre("Pablo").apellidos("Opositor").username("user").email("user@opify.dam")
+                .password(passwordEncoder.encode("user1234")).build());
+        Usuario lucia = usuarioRepository.save(Usuario.builder()
+                .nombre("Lucía").apellidos("García").username("lucia").email("lucia@opify.dam")
+                .password(passwordEncoder.encode("lucia1234")).build());
+
+        // ---------- Etiquetas ----------
+        Etiqueta facil = etiqueta("Fácil", ColorEtiqueta.VERDE);
+        Etiqueta medio = etiqueta("Medio", ColorEtiqueta.NARANJA);
+        Etiqueta dificil = etiqueta("Difícil", ColorEtiqueta.ROJO);
+        Etiqueta simulacro = etiqueta("Simulacro", ColorEtiqueta.AZUL);
+        Etiqueta constitucion = etiqueta("Constitución", ColorEtiqueta.TURQUESA);
+        Etiqueta estatuto = etiqueta("Estatuto de Andalucía", ColorEtiqueta.GRIS);
+
+        // ---------- Banco de preguntas ----------
+        Pregunta p1 = pregunta("¿En qué año se aprobó la Constitución Española vigente?",
+                "Fue ratificada en referéndum el 6 de diciembre de 1978.",
+                "1976", false, "1977", false, "1978", true, "1981", false);
+        Pregunta p2 = pregunta("¿Cuántos artículos tiene la Constitución Española?",
+                "169 artículos, además de disposiciones adicionales, transitorias, derogatoria y final.",
+                "159", false, "169", true, "179", false, "189", false);
+        Pregunta p3 = pregunta("¿Qué título de la Constitución Española regula la Corona?",
+                "El Título II (arts. 56 a 65).",
+                "Título Preliminar", false, "Título I", false, "Título II", true, "Título III", false);
+        Pregunta p4 = pregunta("¿Qué artículo de la Constitución reconoce el derecho a la educación?",
+                null,
+                "Artículo 14", false, "Artículo 20", false, "Artículo 27", true, "Artículo 33", false);
+        Pregunta p5 = pregunta("¿En qué año se aprobó el Estatuto de Autonomía de Andalucía vigente?",
+                "Ley Orgánica 2/2007, de 19 de marzo.",
+                "1981", false, "1997", false, "2007", true, "2011", false);
+        Pregunta p6 = pregunta("¿Cuántas provincias tiene Andalucía?",
+                null,
+                "6", false, "7", false, "8", true, "9", false);
+        Pregunta p7 = pregunta("Señala las instituciones que forman parte de la Junta de Andalucía:",
+                "La Junta la integran el Parlamento, la Presidencia y el Consejo de Gobierno (art. 99 EAA).",
+                "El Parlamento de Andalucía", true, "La Presidencia de la Junta", true,
+                "El Consejo de Gobierno", true, "El Tribunal Superior de Justicia", false);
+        Pregunta p8 = pregunta("¿Dónde tiene su sede el Parlamento de Andalucía?",
+                null,
+                "Granada", false, "Sevilla", true, "Córdoba", false, "Málaga", false);
+
+        // ---------- Tests ----------
+        Test t1 = Test.builder()
+                .nombre("Constitución Española · básico")
+                .descripcion("Preguntas generales sobre la Constitución de 1978.")
+                .tiempoLimiteMin(10)
+                .penalizacionFallo(PenalizacionFallo.UN_TERCIO)
+                .publicado(true)
+                .creadoPor(admin)
+                .build();
+        t1.addEtiqueta(facil);
+        t1.addEtiqueta(constitucion);
+        t1.addPregunta(p1, 1);
+        t1.addPregunta(p2, 1);
+        t1.addPregunta(p3, 1);
+        t1.addPregunta(p4, 1);
+        testRepository.save(t1);
+
+        Test t2 = Test.builder()
+                .nombre("Estatuto de Autonomía de Andalucía")
+                .descripcion("Instituciones y organización territorial de Andalucía.")
+                .penalizacionFallo(PenalizacionFallo.NINGUNA)
+                .publicado(true)
+                .creadoPor(admin)
+                .build();
+        t2.addEtiqueta(medio);
+        t2.addEtiqueta(estatuto);
+        t2.addPregunta(p5, 1);
+        t2.addPregunta(p6, 1);
+        t2.addPregunta(p7, 2); // la múltiple vale doble en este test
+        t2.addPregunta(p8, 1);
+        testRepository.save(t2);
+
+        Test t3 = Test.builder()
+                .nombre("Simulacro general (borrador)")
+                .descripcion("Mezcla de Constitución y Estatuto. Aún sin publicar: un USER no lo ve.")
+                .tiempoLimiteMin(30)
+                .penalizacionFallo(PenalizacionFallo.UN_CUARTO)
+                .publicado(false)
+                .creadoPor(admin)
+                .build();
+        t3.addEtiqueta(dificil);
+        t3.addEtiqueta(simulacro);
+        // ¡La misma pregunta en varios tests! Por eso la puntuación vive en TestPregunta.
+        t3.addPregunta(p1, 0.5);
+        t3.addPregunta(p3, 0.5);
+        t3.addPregunta(p5, 0.5);
+        t3.addPregunta(p7, 1);
+        testRepository.save(t3);
+
+        // ---------- Una realización finalizada de "user" sobre t1 ----------
+        // p1 bien (+1), p2 bien (+1), p3 mal (-1/3), p4 en blanco (0) => 1,67 / 4 => nota 4,17
+        Realizacion r = Realizacion.builder()
+                .usuario(user)
+                .test(t1)
+                .fechaInicio(LocalDateTime.now().minusDays(1))
+                .fechaFin(LocalDateTime.now().minusDays(1).plusMinutes(6))
+                .estado(EstadoRealizacion.FINALIZADA)
+                .puntuacionObtenida(5.0 / 3)
+                .puntuacionMaxima(4)
+                .nota(Math.round((5.0 / 3) / 4 * 10 * 100) / 100.0)
+                .aciertos(2).fallos(1).enBlanco(1)
+                .build();
+        r.addRespuesta(respuestaUsuario(p1, Set.of(correcta(p1)), true, 1));
+        r.addRespuesta(respuestaUsuario(p2, Set.of(correcta(p2)), true, 1));
+        r.addRespuesta(respuestaUsuario(p3, Set.of(p3.getRespuestas().getFirst()), false, -1.0 / 3));
+        r.addRespuesta(respuestaUsuario(p4, Set.of(), false, 0));
+        realizacionRepository.save(r);
+
+        // ---------- Favoritos ----------
+        favoritoRepository.save(Favorito.builder().usuario(user).test(t2).build());
+        favoritoRepository.save(Favorito.builder().usuario(lucia).test(t1).build());
+
+        log.info("DataSeed: {} usuarios, {} etiquetas, {} preguntas, {} tests, {} realizaciones, {} favoritos",
+                usuarioRepository.count(), etiquetaRepository.count(), preguntaRepository.count(),
+                testRepository.count(), realizacionRepository.count(), favoritoRepository.count());
+    }
+
+    private Etiqueta etiqueta(String nombre, ColorEtiqueta color) {
+        return etiquetaRepository.save(Etiqueta.builder().nombre(nombre).color(color).build());
+    }
+
+    /** Recibe pares (texto, esCorrecta) para no escribir 4 builders por pregunta. */
+    private Pregunta pregunta(String enunciado, String explicacion, Object... textoYCorrecta) {
+        Pregunta p = Pregunta.builder().enunciado(enunciado).explicacion(explicacion).build();
+        for (int i = 0; i < textoYCorrecta.length; i += 2) {
+            p.addRespuesta(Respuesta.builder()
+                    .texto((String) textoYCorrecta[i])
+                    .correcta((Boolean) textoYCorrecta[i + 1])
+                    .build());
+        }
+        return preguntaRepository.save(p);
+    }
+
+    private Respuesta correcta(Pregunta p) {
+        return p.getRespuestas().stream().filter(Respuesta::isCorrecta).findFirst().orElseThrow();
+    }
+
+    private RespuestaUsuario respuestaUsuario(Pregunta p, Set<Respuesta> marcadas, boolean ok, double puntos) {
+        return RespuestaUsuario.builder()
+                .pregunta(p)
+                .respuestasMarcadas(new java.util.HashSet<>(marcadas))
+                .correcta(ok)
+                .puntos(puntos)
+                .build();
+    }
+}

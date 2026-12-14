@@ -1,0 +1,18 @@
+package com.salesianostriana.dam.opify.dto.pregunta;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+import java.util.List;
+
+/**
+ * Crear o editar una pregunta del banco (A8).
+ * Regla de negocio a validar en el servicio (o con una anotación propia):
+ * al menos 2 respuestas y al menos 1 correcta.
+ */
+public record PreguntaRequest(
+        @NotBlank @Size(max = 1000) String enunciado,
+        @Size(max = 2000) String explicacion,
+        @Size(min = 2) List<@Valid RespuestaRequest> respuestas
+) {}
