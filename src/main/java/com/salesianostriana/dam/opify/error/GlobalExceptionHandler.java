@@ -1,9 +1,6 @@
 package com.salesianostriana.dam.opify.error;
 
 import org.springframework.http.*;
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.authentication.DisabledException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -16,11 +13,14 @@ import java.util.Map;
 
 /**
  * Gestión unificada de errores con Problem Details (RFC 9457), como pide el guion.
- * Todas las respuestas de error tienen la misma forma:
+ * Todas las opciones de error tienen la misma forma:
  * { "type", "title", "status", "detail", "instance", ...propiedades extra }
  *
  * Heredamos de ResponseEntityExceptionHandler para que los errores que lanza
  * el propio Spring (JSON mal formado, método no permitido...) también salgan así.
+ *
+ * Para un error nuevo: crea su excepción en este paquete y añade aquí su @ExceptionHandler
+ * con el mismo método problema(...). Así toda la API responde con el mismo formato.
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
@@ -40,18 +40,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(PeticionIncorrectaException.class)
     public ProblemDetail handlePeticionIncorrecta(PeticionIncorrectaException ex) {
         return problema(HttpStatus.BAD_REQUEST, "Petición incorrecta", ex.getMessage(), "peticion-incorrecta");
-    }
-
-    @ExceptionHandler({BadCredentialsException.class, DisabledException.class})
-    public ProblemDetail handleCredenciales(RuntimeException ex) {
-        return problema(HttpStatus.UNAUTHORIZED, "Credenciales incorrectas",
-                "Usuario o contraseña incorrectos, o cuenta desactivada", "credenciales");
-    }
-
-    @ExceptionHandler(AccessDeniedException.class)
-    public ProblemDetail handleAccesoDenegado(AccessDeniedException ex) {
-        return problema(HttpStatus.FORBIDDEN, "Acceso denegado",
-                "No tienes permiso para realizar esta acción", "acceso-denegado");
     }
 
     /** Errores de @Valid: añadimos la lista de campos que fallan para que el front los pinte. */

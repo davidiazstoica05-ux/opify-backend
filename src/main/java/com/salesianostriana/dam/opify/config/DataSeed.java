@@ -151,7 +151,7 @@ public class DataSeed implements ApplicationRunner {
                 .build();
         r.addRespuesta(respuestaUsuario(p1, Set.of(correcta(p1)), true, 1));
         r.addRespuesta(respuestaUsuario(p2, Set.of(correcta(p2)), true, 1));
-        r.addRespuesta(respuestaUsuario(p3, Set.of(p3.getRespuestas().getFirst()), false, -1.0 / 3));
+        r.addRespuesta(respuestaUsuario(p3, Set.of(p3.getOpciones().getFirst()), false, -1.0 / 3));
         r.addRespuesta(respuestaUsuario(p4, Set.of(), false, 0));
         realizacionRepository.save(r);
 
@@ -172,7 +172,7 @@ public class DataSeed implements ApplicationRunner {
     private Pregunta pregunta(String enunciado, String explicacion, Object... textoYCorrecta) {
         Pregunta p = Pregunta.builder().enunciado(enunciado).explicacion(explicacion).build();
         for (int i = 0; i < textoYCorrecta.length; i += 2) {
-            p.addRespuesta(Respuesta.builder()
+            p.addOpcion(Opcion.builder()
                     .texto((String) textoYCorrecta[i])
                     .correcta((Boolean) textoYCorrecta[i + 1])
                     .build());
@@ -180,14 +180,14 @@ public class DataSeed implements ApplicationRunner {
         return preguntaRepository.save(p);
     }
 
-    private Respuesta correcta(Pregunta p) {
-        return p.getRespuestas().stream().filter(Respuesta::isCorrecta).findFirst().orElseThrow();
+    private Opcion correcta(Pregunta p) {
+        return p.getOpciones().stream().filter(Opcion::isCorrecta).findFirst().orElseThrow();
     }
 
-    private RespuestaUsuario respuestaUsuario(Pregunta p, Set<Respuesta> marcadas, boolean ok, double puntos) {
+    private RespuestaUsuario respuestaUsuario(Pregunta p, Set<Opcion> marcadas, boolean ok, double puntos) {
         return RespuestaUsuario.builder()
                 .pregunta(p)
-                .respuestasMarcadas(new java.util.HashSet<>(marcadas))
+                .opcionesMarcadas(new java.util.HashSet<>(marcadas))
                 .correcta(ok)
                 .puntos(puntos)
                 .build();

@@ -9,7 +9,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Ficha del test (U3, A3). Las preguntas van SIN respuestas: para hacerlo
+ * Ficha del test (U3, A3). Las preguntas van SIN opciones: para hacerlo
  * se pide la realización, y así nadie ve las correctas desde la ficha.
  */
 public record TestDetalleResponse(

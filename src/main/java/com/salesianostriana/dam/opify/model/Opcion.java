@@ -10,7 +10,7 @@ import lombok.experimental.SuperBuilder;
 @Setter
 @NoArgsConstructor
 @SuperBuilder
-public class Respuesta extends BaseEntity {
+public class Opcion extends BaseEntity {
 
     @Column(nullable = false, length = 500)
     private String texto;

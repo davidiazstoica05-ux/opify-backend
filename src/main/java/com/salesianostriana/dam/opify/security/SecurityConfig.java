@@ -1,22 +1,13 @@
 package com.salesianostriana.dam.opify.security;
 
-import com.salesianostriana.dam.opify.repository.UsuarioRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
-import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -24,19 +15,23 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.List;
 
 /**
- * Seguridad de la API:
- *  - Sin sesión (STATELESS): cada petición se autentica con su JWT.
- *  - Sin CSRF: no usamos cookies de sesión, así que no aplica.
- *  - Reglas por URL para lo grueso (público / autenticado / ADMIN) y
- *    @PreAuthorize en los controladores para lo fino (p. ej. "solo el dueño").
+ * Configuración de seguridad PROVISIONAL: de momento todo es público (permitAll)
+ * para poder desarrollar el resto de funcionalidades sin login.
+ *
+ * Ojo: no basta con no tener esta clase. Con spring-boot-starter-security en el pom,
+ * si no hay un SecurityFilterChain propio Spring protege TODO con un login básico.
+ *
+ * TODO (issue "Registro + login + JWT"), de punta a punta:
+ *   1. Usuario implementa UserDetails (getAuthorities a partir del rol) y bean UserDetailsService.
+ *   2. Servicio que genera y valida el JWT (librería jjwt, ya está en el pom).
+ *   3. Filtro OncePerRequestFilter que lea "Authorization: Bearer <token>".
+ *   4. Aquí: sesión STATELESS, rutas públicas (/auth/register, /auth/login) y por rol
+ *      (/admin/** solo ADMIN...), y opciones 401/403 con Problem Details.
+ *   5. Endpoints /auth/register, /auth/login, /auth/me y /auth/password (ver docs/API.md).
+ *   6. En el front: AuthService, jwtInterceptor, authGuard y roleGuard.
  */
 @Configuration
-@EnableMethodSecurity
-@RequiredArgsConstructor
 public class SecurityConfig {
-
-    private final JwtAuthenticationFilter jwtFilter;
-    private final ProblemDetailSecurityHandlers securityHandlers;
 
     @Value("${opify.cors.allowed-origins}")
     private List<String> allowedOrigins;
@@ -47,42 +42,23 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .exceptionHandling(eh -> eh
-                        .authenticationEntryPoint(securityHandlers.entryPoint())
-                        .accessDeniedHandler(securityHandlers.accessDeniedHandler()))
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST, "/auth/register", "/auth/login").permitAll()
-                        .requestMatchers("/h2-console/**", "/error").permitAll()
-                        .requestMatchers("/admin/**", "/usuarios/**", "/preguntas/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/tests/*/realizaciones").hasRole("USER")
-                        .requestMatchers(HttpMethod.POST, "/tests/**", "/etiquetas/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/tests/**", "/etiquetas/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/tests/**", "/etiquetas/**").hasRole("ADMIN")
-                        .anyRequest().authenticated())
+                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
                 // La consola H2 se pinta en un <iframe>: hay que permitirlo para nuestro propio origen.
-                .headers(h -> h.frameOptions(fo -> fo.sameOrigin()))
-                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+                .headers(h -> h.frameOptions(fo -> fo.sameOrigin()));
 
         return http.build();
     }
 
-    /** BCrypt por defecto, con el prefijo {bcrypt} para poder cambiar de algoritmo en el futuro. */
+    /**
+     * BCrypt (con prefijo {bcrypt}). Ya lo usa DataSeed para guardar las contraseñas
+     * cifradas desde el principio, y lo usará el registro.
+     */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return PasswordEncoderFactories.createDelegatingPasswordEncoder();
     }
 
-    @Bean
-    public UserDetailsService userDetailsService(UsuarioRepository usuarioRepository) {
-        return username -> usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new UsernameNotFoundException("No existe el usuario " + username));
-    }
-
-    @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
-        return config.getAuthenticationManager();
-    }
-
+    /** El front de Angular (localhost:4200) llama desde otro origen: hay que permitirlo. */
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
