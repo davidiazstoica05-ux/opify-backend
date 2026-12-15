@@ -515,3 +515,52 @@ del 409 en el diálogo de borrado.
 
 **Asistente:** Marca como ✅ las cinco filas de preguntas en `docs/API.md`, con el 400 del POST, el 409 del PUT y
 los dos 409 del DELETE. `./mvnw -B verify`: BUILD SUCCESS. Da los comandos del commit.
+
+---
+
+## Continuación: posibles conflictos y ramas apiladas
+
+**Mario:** ahora mismo se deberian de pisar las cosas con mis compañeros?
+
+**Asistente:** Con `git fetch` comprueba que Raúl y Javi no tienen ramas subidas en ningún repo y que la HU-01 ya
+está en `develop`. Archivos compartidos que toca la rama: `docs/API.md` (solo la tabla de preguntas),
+`RespuestaUsuarioRepository` (el más probable, porque Javi lo usará en HU-07/08: avisarle de `existsByPreguntaId`)
+y `PreguntaRequest` (solo `@NotNull`, el JSON no cambia). El riesgo real es el orden de las PR: el GET aún no
+está en `develop`.
+
+**Mario:** entonces no deberia de pasar nada al hacer pr no ahora mismo?
+
+**Asistente:** Simula el merge con `git merge-tree` y entra limpio, pero la rama lleva 8 commits (GET + CRUD).
+Una PR contra `develop` ahora mezclaría el GET con el CRUD y, tras el squash del GET, podría dar conflictos.
+Opciones: esperar al merge del GET y hacer el rebase, o abrir la PR con base `feature/HU-10-get-preguntas`.
+
+**Mario:** no entiendo tu idea ni para lo que sirven los comandos que me estas diciendo
+
+**Asistente:** Lo explica con "cajas apiladas": la rama del CRUD está encima de la del GET, y la PR lleva todo lo
+que `develop` no tiene. Con squash, el GET entra en `develop` como un commit nuevo que git no reconoce como el
+mismo. Comandos para cuando se mergee el GET:
+- `git fetch`: descarga el `develop` actualizado.
+- `git rebase --onto origin/develop cde3114 feature/HU-10-crud-preguntas`: coge solo los commits posteriores al
+  GET y los pone encima del `develop` actual.
+- `git push --force-with-lease`: sube la rama reescrita sin pisar cambios ajenos.
+
+**Mario:** y esto es normal?
+
+**Asistente:** Sí, son ramas o PRs apiladas (*stacked PRs*), algo habitual. Se nota más por el squash. Para
+evitarlo: crear cada rama desde `develop` si no depende de la anterior, o una sola PR por HU.
+
+**Mario:** pero siempre va a ocurrir esto?
+
+**Asistente:** No: solo al crear una rama desde otra que aún no está mergeada. Desde `develop`
+(`git checkout develop`, `git pull`, `git checkout -b feature/HU-XX-...`) no pasa. El front del #13 sale del
+`develop` del repo del front.
+
+**Mario:** deberia de haber hecho primero el pr de get con develop y ya crear la otra rama desde develop no?
+
+**Asistente:** Sí, si la revisión es rápida. Si tarda y la tarea siguiente depende del código anterior, apilar
+evita quedarse parado a cambio de un rebase al final. No fue un error. Consejo: pedir la revisión en cuanto se
+abre la PR y avanzar mientras tanto en algo independiente.
+
+**Mario:** mete esto nuevo en la conversacion de la carpeta de ia y dame commit
+
+**Asistente:** Añade esta continuación al log y da los comandos del commit.
