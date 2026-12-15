@@ -1,8 +1,12 @@
 package com.salesianostriana.dam.opify.service;
 
 import com.salesianostriana.dam.opify.dto.common.PageResponse;
+import com.salesianostriana.dam.opify.dto.pregunta.OpcionRequest;
+import com.salesianostriana.dam.opify.dto.pregunta.PreguntaRequest;
 import com.salesianostriana.dam.opify.dto.pregunta.PreguntaResponse;
 import com.salesianostriana.dam.opify.error.EntidadNoEncontradaException;
+import com.salesianostriana.dam.opify.error.PeticionIncorrectaException;
+import com.salesianostriana.dam.opify.model.Opcion;
 import com.salesianostriana.dam.opify.model.Pregunta;
 import com.salesianostriana.dam.opify.repository.PreguntaRepository;
 import lombok.RequiredArgsConstructor;
@@ -45,6 +49,37 @@ public class PreguntaService {
     public PreguntaResponse obtenerPorId(Long id){
 
         return PreguntaResponse.of(buscarPorId(id));
+    }
+
+    @Transactional
+    public PreguntaResponse crear(PreguntaRequest request) {
+
+        validarOpciones(request);
+
+        Pregunta pregunta = Pregunta.builder()
+                .enunciado(request.enunciado())
+                .explicacion(request.explicacion())
+                .build();
+
+
+        for (OpcionRequest opcion : request.opciones()) {
+            pregunta.addOpcion(Opcion.builder()
+                    .texto(opcion.texto())
+                    .correcta(opcion.correcta())
+                    .build());
+        }
+
+
+        return PreguntaResponse.of(preguntaRepository.save(pregunta));
+    }
+
+    private void validarOpciones(PreguntaRequest request) {
+
+        boolean hayCorrecta = request.opciones().stream().anyMatch(OpcionRequest::correcta);
+
+        if (!hayCorrecta) {
+            throw new PeticionIncorrectaException("La pregunta debe tener al menos una opción correcta");
+        }
     }
 
 
