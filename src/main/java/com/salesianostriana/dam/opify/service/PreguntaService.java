@@ -4,11 +4,13 @@ import com.salesianostriana.dam.opify.dto.common.PageResponse;
 import com.salesianostriana.dam.opify.dto.pregunta.OpcionRequest;
 import com.salesianostriana.dam.opify.dto.pregunta.PreguntaRequest;
 import com.salesianostriana.dam.opify.dto.pregunta.PreguntaResponse;
+import com.salesianostriana.dam.opify.error.ConflictoException;
 import com.salesianostriana.dam.opify.error.EntidadNoEncontradaException;
 import com.salesianostriana.dam.opify.error.PeticionIncorrectaException;
 import com.salesianostriana.dam.opify.model.Opcion;
 import com.salesianostriana.dam.opify.model.Pregunta;
 import com.salesianostriana.dam.opify.repository.PreguntaRepository;
+import com.salesianostriana.dam.opify.repository.RespuestaUsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -22,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class PreguntaService {
 
     private final PreguntaRepository preguntaRepository;
+    private final RespuestaUsuarioRepository respuestaUsuarioRepository;
 
 
     @Transactional(readOnly = true)
@@ -82,5 +85,32 @@ public class PreguntaService {
         }
     }
 
+    @Transactional
+    public PreguntaResponse actualizar(Long id, PreguntaRequest request) {
+        Pregunta pregunta = buscarPorId(id);
+
+        if (respuestaUsuarioRepository.existsByPreguntaId(id)) {
+            throw new ConflictoException("No se puede editar una pregunta que ya han contestado");
+        }
+        validarOpciones(request);
+
+
+        pregunta.setEnunciado(request.enunciado());
+        pregunta.setExplicacion(request.explicacion());
+
+
+        pregunta.getOpciones().clear();
+        for (OpcionRequest opcion : request.opciones()) {
+            pregunta.addOpcion(Opcion.builder()
+                    .texto(opcion.texto())
+                    .correcta(opcion.correcta())
+                    .build());
+        }
+
+
+        preguntaRepository.flush();
+
+        return PreguntaResponse.of(pregunta);
+    }
 
 }

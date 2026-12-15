@@ -38,4 +38,12 @@ public class PreguntaController {
     public PreguntaResponse create(@Valid @RequestBody PreguntaRequest request) {
         return preguntaService.crear(request);
     }
+
+    @PutMapping("/{id}")
+    public PreguntaResponse update(@PathVariable Long id,@Valid @RequestBody PreguntaRequest request){
+
+        return preguntaService.actualizar(id,request);
+    }
+
+
 }
