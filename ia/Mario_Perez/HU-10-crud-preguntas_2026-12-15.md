@@ -437,3 +437,81 @@ public PreguntaResponse update(@PathVariable Long id,@Valid @RequestBody Pregunt
 bien?
 
 **Asistente:** Está bien y compila. Da los comandos del commit del PUT y añade esta continuación al log.
+
+---
+
+## Continuación: DELETE /preguntas/{id} y API.md
+
+**Mario:** HU-10 (banco de preguntas), issue #13 back y front. Soy Mario (perezacmar25-cpu).
+Rama feature/HU-10-crud-preguntas (creada desde feature/HU-10-get-preguntas; cuando se mergee
+la PR del GET: git rebase --onto origin/develop cde3114 feature/HU-10-crud-preguntas).
+Hecho y subido: GET /preguntas/{id}, POST, PUT (409 si ya se ha contestado, con
+RespuestaUsuarioRepository.existsByPreguntaId).
+Siguiente: DELETE /preguntas/{id} → 204; 404 si no existe; 409 si está en algún test
+(TestPreguntaRepository.existsByPreguntaId, aún sin inyectar en PreguntaService) o si ya se ha
+contestado. Después: marcar las filas en docs/API.md con las reglas del 409, ./mvnw -B verify,
+log en ia/Mario_Perez/HU-10-crud-preguntas_2026-12-15.md, y luego el front (#13).
+Lee AGENTS.md y guíame paso a paso sin escribirme el código salvo que te lo pida.
+
+**Asistente:** Lee `AGENTS.md`, `PreguntaService`, `PreguntaController`, los dos repositorios y `docs/API.md`.
+Guía en dos pasos: inyectar `TestPreguntaRepository` y crear `eliminar(Long id)` con este orden: primero
+`buscarPorId` (404), luego el 409 si está en un test, luego el 409 si ya se ha contestado, y por último
+`delete`. Las opciones se borran solas por `cascade = ALL` + `orphanRemoval`. Sin las comprobaciones, la clave
+ajena daría un 500. En el controller, `@DeleteMapping("/{id}")` con `@ResponseStatus(HttpStatus.NO_CONTENT)`.
+
+**Mario:** Actua como profesional en Java. Quiero que me generes el codigo necesario para hacer este endpoint de
+forma clara y sencilla siguiendo el formato que hemos estado haciendo. Quiero que primero me propongas el codigo y
+cuando yo te confirme y te dé el visto bueno, lo editas tu mismo.
+
+**Asistente:** Propone el código:
+
+```java
+@Transactional
+public void eliminar(Long id) {
+    // Se busca primero para que un id inexistente dé 404 y no 409
+    Pregunta pregunta = buscarPorId(id);
+
+    // Se comprueba antes de borrar para devolver 409 en vez del 500 de la clave ajena
+    if (testPreguntaRepository.existsByPreguntaId(id)) {
+        throw new ConflictoException("No se puede borrar una pregunta que está en algún test");
+    }
+
+    if (respuestaUsuarioRepository.existsByPreguntaId(id)) {
+        throw new ConflictoException("No se puede borrar una pregunta que ya han contestado");
+    }
+
+    // Las opciones se borran en cascada (CascadeType.ALL + orphanRemoval)
+    preguntaRepository.delete(pregunta);
+}
+```
+
+```java
+@DeleteMapping("/{id}")
+@ResponseStatus(HttpStatus.NO_CONTENT)
+public void delete(@PathVariable Long id) {
+    preguntaService.eliminar(id);
+}
+```
+
+**Mario:** lo de borrar una pregunta que ya han contestado no lo entiendo
+
+**Asistente:** Cada test hecho guarda una `RespuestaUsuario` por pregunta, que apunta a ella. Borrar la pregunta
+daría un 500 por la clave ajena o, con cascada, cambiaría el historial (HU-07) y las estadísticas (HU-08). Casi
+siempre la para ya la comprobación del test; esta cubre el caso en que el admin quita la pregunta del test después
+de que la hayan contestado. Es la misma regla que en el PUT.
+
+**Mario:** y si está mal y el admin quiere borrarlo que pasa que no puede?
+
+**Asistente:** Exacto, no puede borrarla ni editarla. Con lo que hay, la solución es quitarla del test (HU-11) y
+crear una corregida. Lo profesional sería un borrado lógico (`activa = false`), pero toca modelo, DTO, `API.md` y
+front, y habría que hablarlo con el grupo; no lo recomienda antes del 23/12. En el front (#13), mostrar el mensaje
+del 409 en el diálogo de borrado.
+
+**Mario:** si
+
+**Asistente:** Aplica el código en `PreguntaService` y `PreguntaController`.
+
+**Mario:** hazlo y dame el commit
+
+**Asistente:** Marca como ✅ las cinco filas de preguntas en `docs/API.md`, con el 400 del POST, el 409 del PUT y
+los dos 409 del DELETE. `./mvnw -B verify`: BUILD SUCCESS. Da los comandos del commit.
