@@ -282,3 +282,158 @@ Antes, pasar `./mvnw -B verify` y probar el POST.
 **Mario:** Exporta esta conversación a la carpeta de Mario Pérez de `ia`.
 
 **Asistente:** Añade esta continuación a `ia/Mario_Perez/HU-10-crud-preguntas_2026-12-15.md`.
+
+---
+
+## Continuación: `PUT /preguntas/{id}`
+
+**Mario:** continuamos con el put
+
+**Asistente:** Revisa el estado de la rama (`POST` ya subido) y lee `PreguntaService`, `PreguntaController`,
+`Pregunta`, `Opcion`, `RespuestaUsuario`, `RespuestaUsuarioRepository` (vacío) y `docs/API.md`. Antes de
+programar plantea la decisión pendiente: sustituir las opciones borra las antiguas y, si alguna está marcada
+en `respuesta_usuario_marcada`, salta la FK (500). Ofrece tres reglas: 409 si ya se ha contestado, 409 si
+está en algún test, o actualizar las opciones por id (cambia el DTO).
+
+**Mario:** No entiendo que quieres decir
+
+**Asistente:** Lo explica con un ejemplo: la pregunta 7 tiene las opciones 20, 21 y 22; un usuario marcó la 21;
+al editar, `orphanRemoval` intenta borrar la 21 y la base de datos lo impide. Aunque lo permitiera, la
+corrección (U5) de ese usuario quedaría rota. Recomienda la primera regla: 409 si alguien ya la ha contestado,
+con un `existsByPreguntaId` nuevo en `RespuestaUsuarioRepository`.
+
+**Mario:** y que pasa si borramos una pregunta, que tiene de malo
+
+**Asistente:** A una pregunta le apuntan `test_pregunta`, `respuesta_usuario` y, a través de sus opciones,
+`respuesta_usuario_marcada`. Borrarla rompería la FK (500) o, si se permitiera, dejaría tests sin pregunta e
+historiales rotos. Por eso `API.md` pide 409 si está en algún test. Propone que el DELETE devuelva 409 si está
+en algún test **o** si ya se ha contestado (cubre el caso de una pregunta quitada de un test después de
+hacerlo).
+
+**Mario:** 409 que significaba
+
+**Asistente:** *Conflict*: la petición es correcta y el recurso existe, pero choca con el estado de los datos.
+Lo compara con 400 (`PeticionIncorrectaException`, la petición está mal) y 404 (`EntidadNoEncontradaException`,
+no existe). En el proyecto se lanza `ConflictoException` y el `GlobalExceptionHandler` la convierte en 409
+Problem Details.
+
+**Mario:** vale explicamelo como hacer el codigo paso a paso bien explicado
+
+**Asistente:** Guía por pasos:
+1. `RespuestaUsuarioRepository`: método derivado `boolean existsByPreguntaId(Long preguntaId)`.
+2. Inyectarlo en `PreguntaService` como campo `final` (`@RequiredArgsConstructor` genera el constructor).
+3. `actualizar(Long id, PreguntaRequest request)` con `@Transactional`: `buscarPorId` (404), 409 si ya se ha
+   contestado, `validarOpciones` (400), setters sobre la entidad *managed* (*dirty checking*, sin `save`),
+   `getOpciones().clear()` y `addOpcion` (vaciar antes para que `orden` empiece en 1; nunca
+   `setOpciones(new ArrayList<>())`), `flush()` y `PreguntaResponse.of(pregunta)`.
+4. Controller: `@PutMapping("/{id}")`, `@PathVariable`, `@Valid @RequestBody`, 200 por defecto.
+5. Tabla de pruebas: 200, 404, 400 de validación, 400 sin correcta y 409.
+
+**Mario:** no aprovecho para poner testpreguntarepository porque eso va en otra rama no?
+
+**Asistente:** El DELETE va en esta misma rama, pero tiene razón en no inyectarlo aún: mejor que cada commit
+lleve solo lo suyo, así que `TestPreguntaRepository` entra en el commit del DELETE.
+
+**Mario:**
+```java
+@Transactional(readOnly = true)
+public PreguntaResponse actualizar(Long id, PreguntaRequest request) {
+    Pregunta pregunta = buscarPorId(id);
+
+    if(respuestaUsuarioRepository.existsByPreguntaId(pregunta.getId())){
+        throw new ConflictoException("No se puede editar una pregunta que ya han contestado");
+    }
+    validarOpciones(request);
+    pregunta.setEnunciado(request.enunciado());
+    pregunta.setExplicacion(request.explicacion());
+}
+```
+como voy
+
+**Asistente:** El orden es correcto. Fallo importante: con `readOnly = true` Hibernate no guarda los cambios y el
+PUT respondería 200 sin modificar nada. Faltan sustituir las opciones, el `flush` y el `return` (no compila).
+
+**Mario:** haz lo que quedaria y explicamelo que no lo entiendo
+
+**Asistente:** Completa el método (y, por error, también el controller y un método privado para el bucle).
+
+**Mario:** Me he explicado mal . Quiero que hagas lo que queda solo del metodo este del service y que me
+expliques bien lo que has puesto.
+
+**Asistente:** Deshace el controller y el cambio en `crear`, y deja solo `actualizar` terminado:
+`@Transactional`, `existsByPreguntaId(id)`, `getOpciones().clear()`, el bucle con `addOpcion`,
+`preguntaRepository.flush()` y `return PreguntaResponse.of(pregunta)`. Explica cada línea.
+
+**Mario:** pero si lo que estas haciendo es actualizar una por que borras todas
+
+**Asistente:** `OpcionRequest` no trae `id`, así que el back no puede saber qué opción nueva corresponde a cada
+antigua (si se ha borrado, corregido o reordenado alguna). Lo seguro es dejar exactamente las que llegan. La
+pregunta conserva su `id`; solo se sustituyen sus opciones. Actualizarlas una a una exigiría añadir `id` al DTO.
+
+**Mario:** no lo entiendo
+
+**Asistente:** Ejemplo de una hoja de examen a lápiz con la errata "Madriz": el front manda la pregunta completa
+como debe quedar, no "cambia la B". Comparar opción por opción es complicado; borrar con la goma y reescribir
+las cuatro siempre queda bien. `clear()` es la goma y el bucle con `addOpcion` es reescribir.
+
+**Mario:** y el flush para que es
+
+**Asistente:** Hibernate apunta los cambios y los ejecuta al final de la transacción. El `id` de las opciones lo
+asigna la base de datos al guardarlas, así que sin `flush` el JSON saldría con `"id": null`. `flush()` adelanta
+la escritura antes del `return`. No es un commit: si algo falla después, se deshace todo.
+
+**Mario:** explicamelo con otro ejemplo
+
+**Asistente:** La secretaría del instituto: los impresos de matrícula esperan en una bandeja y el número de
+expediente lo asigna el ordenador al registrarlos. `flush()` es pedir que se registren antes de pedir la lista
+con los números.
+
+**Mario:** y como funcionaria eso en el caso de las preguntas
+
+**Asistente:** Recorre el método con la pregunta 7 (opciones 20, 21 y 22), mostrando qué hay en Java y qué en la
+base de datos tras cada línea, las sentencias SQL que se ejecutan en el `flush` (las opciones nuevas reciben los
+ids 23, 24 y 25) y el JSON final.
+
+**Mario:** y si no tengo el flush que pasa
+
+**Asistente:** La base de datos queda bien igualmente; solo la respuesta del PUT sale con `id: null` en las
+opciones, y no coincide con lo guardado (un GET posterior sí sale bien).
+
+**Mario:** a mi nunca me ha hecho falta usarlo no entiendo por que
+
+**Asistente:** Normalmente hay un `save` de algo nuevo, que asigna los ids en ese momento. Aquí la pregunta ya
+existe (sin `save`), pero sus opciones son nuevas: nadie fuerza su registro hasta el final de la transacción.
+
+**Mario:** explicame bien que es lo que nos soluciona el flush
+
+**Asistente:** Solo cambia **cuándo** se guarda, no **qué**: adelanta el guardado para que las opciones tengan id
+antes de montar el JSON.
+
+**Mario:** y por que en java estan sin id
+
+**Asistente:** El builder no les da `id`, y en `BaseEntity` el campo tiene `@GeneratedValue`: lo genera la base
+de datos (una secuencia) cuando Hibernate registra la opción. Hasta entonces es un objeto en memoria con
+`id = null`.
+
+**Mario:** pero entonces por que a la hora de crear no tenemos ese problema
+
+**Asistente:** En `crear`, `save` de una pregunta nueva la registra y, por `cascade = ALL`, registra también sus
+opciones en ese momento, así que tienen id al salir del `save`. En `actualizar` no hay `save`; quien lo fuerza
+es el `flush`.
+
+**Mario:** Vale que falta
+
+**Asistente:** El método del controller (lo escribe Mario), probarlo y el commit. Después: DELETE, `API.md`,
+`./mvnw -B verify` y el log.
+
+**Mario:**
+```java
+@PutMapping("/{id}")
+public PreguntaResponse update(@PathVariable Long id,@Valid @RequestBody PreguntaRequest request){
+
+    return preguntaService.actualizar(id,request);
+}
+```
+bien?
+
+**Asistente:** Está bien y compila. Da los comandos del commit del PUT y añade esta continuación al log.
