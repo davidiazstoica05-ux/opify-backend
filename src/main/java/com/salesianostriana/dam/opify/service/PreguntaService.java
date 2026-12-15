@@ -11,6 +11,7 @@ import com.salesianostriana.dam.opify.model.Opcion;
 import com.salesianostriana.dam.opify.model.Pregunta;
 import com.salesianostriana.dam.opify.repository.PreguntaRepository;
 import com.salesianostriana.dam.opify.repository.RespuestaUsuarioRepository;
+import com.salesianostriana.dam.opify.repository.TestPreguntaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -25,6 +26,7 @@ public class PreguntaService {
 
     private final PreguntaRepository preguntaRepository;
     private final RespuestaUsuarioRepository respuestaUsuarioRepository;
+    private final TestPreguntaRepository testPreguntaRepository;
 
 
     @Transactional(readOnly = true)
@@ -111,6 +113,24 @@ public class PreguntaService {
         preguntaRepository.flush();
 
         return PreguntaResponse.of(pregunta);
+    }
+
+    @Transactional
+    public void eliminar(Long id) {
+        // Se busca primero para que un id inexistente dé 404 y no 409
+        Pregunta pregunta = buscarPorId(id);
+
+        // Se comprueba antes de borrar para devolver 409 en vez del 500 de la clave ajena
+        if (testPreguntaRepository.existsByPreguntaId(id)) {
+            throw new ConflictoException("No se puede borrar una pregunta que está en algún test");
+        }
+
+        if (respuestaUsuarioRepository.existsByPreguntaId(id)) {
+            throw new ConflictoException("No se puede borrar una pregunta que ya han contestado");
+        }
+
+        // Las opciones se borran en cascada (CascadeType.ALL + orphanRemoval)
+        preguntaRepository.delete(pregunta);
     }
 
 }

@@ -45,5 +45,11 @@ public class PreguntaController {
         return preguntaService.actualizar(id,request);
     }
 
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        preguntaService.eliminar(id);
+    }
+
 
 }
