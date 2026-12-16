@@ -39,4 +39,14 @@ public class RealizacionHistorialController {
     public void borrar(@PathVariable Long id) {
         historialService.borrar(id);
     }
+
+    /** A12 · GET /admin/realizaciones?usuarioId=2&testId=1&page=0&size=10 (los filtros son opcionales). */
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/admin/realizaciones")
+    public PageResponse<RealizacionResumenResponse> findAllAdmin(
+            @RequestParam(required = false) Long usuarioId,
+            @RequestParam(required = false) Long testId,
+            @PageableDefault(size = 10, sort = "fechaInicio", direction = Sort.Direction.DESC) Pageable pageable) {
+        return historialService.findAllAdmin(usuarioId, testId, pageable);
+    }
 }

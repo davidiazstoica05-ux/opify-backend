@@ -13,6 +13,7 @@ import com.salesianostriana.dam.opify.model.Realizacion;
 import com.salesianostriana.dam.opify.model.Rol;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.data.domain.Page;
 
 /**
  * HU-07: historial de realizaciones (consultar y borrar).
@@ -56,6 +57,27 @@ public class RealizacionHistorialService {
             // falta tocar GlobalExceptionHandler, que es común a todas las HU.
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No puedes borrar una realización de otro usuario");
         }
+
+        /** A12: realizaciones de todos los usuarios. Los dos filtros son opcionales (null = sin filtrar). */
+        @Transactional(readOnly = true)
+        public PageResponse<RealizacionResumenResponse> findAllAdmin(Long usuarioId, Long testId, Pageable pageable) {
+            return PageResponse.of(buscar(usuarioId, testId, pageable), RealizacionResumenResponse::of);
+        }
+
         realizacionRepository.delete(realizacion);
+
+        private Page<Realizacion> buscar(Long usuarioId, Long testId, Pageable pageable) {
+            if (usuarioId != null && testId != null) {
+                return realizacionRepository.findByUsuarioIdAndTestId(usuarioId, testId, pageable);
+            }
+            if (usuarioId != null) {
+                return realizacionRepository.findByUsuarioId(usuarioId, pageable);
+            }
+            if (testId != null) {
+                return realizacionRepository.findByTestId(testId, pageable);
+            }
+            return realizacionRepository.findAllBy(pageable);
+        }
+
     }
 }
