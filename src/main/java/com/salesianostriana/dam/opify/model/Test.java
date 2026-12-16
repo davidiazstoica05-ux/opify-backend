@@ -19,9 +19,10 @@ import java.util.Set;
  *  - "Test.resumen": autor (para listados paginados).
  *  - "Test.detalle": autor y preguntas con su pregunta (para la ficha).
  *
- * En los listados paginados NO hacemos fetch de colecciones (etiquetas, preguntas):
- * Hibernate tendría que paginar en memoria. Para esas colecciones usamos
- * @BatchSize, que las carga en bloques con un IN (...) en lugar de N consultas.
+ * En la consulta paginada NO hacemos fetch de colecciones (etiquetas, preguntas):
+ * Hibernate tendría que paginar en memoria. Las etiquetas de la página se cargan en
+ * una segunda consulta con grafo (findConEtiquetasByIdIn) y las preguntas con
+ * @BatchSize, en bloques con un IN (...).
  *
  * ¿Por qué "Test.detalle" no trae también las etiquetas? Porque hacer fetch de dos
  * colecciones a la vez genera un producto cartesiano: con 2 etiquetas y 4 preguntas

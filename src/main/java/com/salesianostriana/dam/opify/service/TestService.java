@@ -9,6 +9,7 @@ import com.salesianostriana.dam.opify.model.Test;
 import com.salesianostriana.dam.opify.repository.TestRepository;
 import com.salesianostriana.dam.opify.repository.TestSpecifications;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -32,7 +33,10 @@ public class TestService {
                 TestSpecifications.conTexto(q),
                 TestSpecifications.conEtiqueta(etiquetaId),
                 esAdmin() ? Specification.unrestricted() : TestSpecifications.publicado());
-        return PageResponse.of(testRepository.findAll(filtros, pageable), TestResumenResponse::of);
+        Page<Test> pagina = testRepository.findAll(filtros, pageable);
+        // Inicializa las etiquetas de esas mismas entidades (misma transacción): sin N+1
+        testRepository.findConEtiquetasByIdIn(pagina.map(Test::getId).getContent());
+        return PageResponse.of(pagina, TestResumenResponse::of);
     }
 
     @Transactional(readOnly = true)
