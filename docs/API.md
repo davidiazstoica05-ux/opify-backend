@@ -42,6 +42,9 @@ el rol de la base de datos, y un usuario desactivado deja de tener acceso al mom
 }
 ```
 
+Cambiar la contraseña (`PUT /auth/password`) da **400** si la actual es incorrecta o la nueva no es
+válida. No invalida los tokens ya emitidos: siguen valiendo hasta que caducan.
+
 Errores del registro: **400** (validación, contraseñas distintas o de más de 72 bytes) y
 **409** (username o email repetidos).
 
@@ -54,8 +57,8 @@ Usuarios de prueba (perfil `dev`): `user` / `user1234` y `lucia` / `lucia1234` (
 |---|---|---|---|---|---|---|
 | ✅ | POST | `/auth/register` | público | `RegisterRequest` | 201 `UsuarioResponse` | Registro |
 | ✅ | POST | `/auth/login` | público | `LoginRequest` | `LoginResponse` | Login |
-| ⬜ | GET | `/auth/me` | autenticado | – | `UsuarioResponse` | U9 |
-| ⬜ | PUT | `/auth/password` | autenticado | `ChangePasswordRequest` | 204 | U9 |
+| ✅ | GET | `/auth/me` | autenticado | – | `UsuarioResponse` | U9 |
+| ✅ | PUT | `/auth/password` | autenticado | `ChangePasswordRequest` | 204 | U9 |
 | ⬜ | PUT | `/auth/me` | autenticado | `UpdatePerfilRequest` | `UsuarioResponse` | U9 |
 | ⬜ | DELETE | `/auth/me` | USER | – | 204 (baja de la cuenta) | U10 |
 

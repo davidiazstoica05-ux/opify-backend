@@ -1,5 +1,6 @@
 package com.salesianostriana.dam.opify.service;
 
+import com.salesianostriana.dam.opify.dto.auth.ChangePasswordRequest;
 import com.salesianostriana.dam.opify.dto.auth.LoginRequest;
 import com.salesianostriana.dam.opify.dto.auth.LoginResponse;
 import com.salesianostriana.dam.opify.dto.auth.RegisterRequest;
@@ -31,6 +32,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final UsuarioActual usuarioActual;
 
     /**
      * Registro público. El rol no viene en la petición: siempre es USER (valor por
@@ -38,12 +40,7 @@ public class AuthService {
      */
     @Transactional
     public UsuarioResponse registrar(RegisterRequest request) {
-        if (!request.password().equals(request.verifyPassword())) {
-            throw new PeticionIncorrectaException("Las contraseñas no coinciden");
-        }
-        if (request.password().getBytes(StandardCharsets.UTF_8).length > MAX_BYTES_PASSWORD) {
-            throw new PeticionIncorrectaException("La contraseña es demasiado larga");
-        }
+        validarPasswordNueva(request.password(), request.verifyPassword());
         if (usuarioRepository.existsByUsername(request.username())) {
             throw new ConflictoException("Ya existe un usuario con ese nombre de usuario");
         }
@@ -76,5 +73,33 @@ public class AuthService {
         usuario.setUltimoAcceso(LocalDateTime.now());
 
         return new LoginResponse(jwtService.generarToken(usuario), UsuarioResponse.of(usuario));
+    }
+
+    @Transactional(readOnly = true)
+    public UsuarioResponse yo() {
+        return UsuarioResponse.of(usuarioActual.get());
+    }
+
+    /**
+     * Pide la contraseña actual aunque haya token: así una sesión abierta no basta para
+     * quedarse con la cuenta. Los tokens ya emitidos siguen valiendo hasta que caducan.
+     */
+    @Transactional
+    public void cambiarPassword(ChangePasswordRequest request) {
+        Usuario usuario = usuarioActual.get();
+        if (!passwordEncoder.matches(request.oldPassword(), usuario.getPassword())) {
+            throw new PeticionIncorrectaException("La contraseña actual no es correcta");
+        }
+        validarPasswordNueva(request.newPassword(), request.verifyNewPassword());
+        usuario.setPassword(passwordEncoder.encode(request.newPassword()));
+    }
+
+    private void validarPasswordNueva(String password, String repetida) {
+        if (!password.equals(repetida)) {
+            throw new PeticionIncorrectaException("Las contraseñas no coinciden");
+        }
+        if (password.getBytes(StandardCharsets.UTF_8).length > MAX_BYTES_PASSWORD) {
+            throw new PeticionIncorrectaException("La contraseña es demasiado larga");
+        }
     }
 }

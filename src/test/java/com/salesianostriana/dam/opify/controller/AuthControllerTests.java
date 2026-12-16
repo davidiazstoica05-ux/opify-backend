@@ -19,6 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -149,6 +150,41 @@ class AuthControllerTests {
                 .andExpect(status().isOk());
     }
 
+    // ---------- Mi cuenta ----------
+
+    @Test
+    void meDevuelveElUsuarioDelToken() throws Exception {
+        getConToken("/auth/me", token("admin", "admin1234"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value("admin"))
+                .andExpect(jsonPath("$.password").doesNotExist());
+        getConToken("/auth/me", token("lucia", "lucia1234"))
+                .andExpect(jsonPath("$.username").value("lucia"));
+        mvc.perform(get("/auth/me"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void cambiarPasswordSustituyeLaAnterior() throws Exception {
+        cambiarPassword(token("user", "user1234"), "user1234", "nueva1234", "nueva1234")
+                .andExpect(status().isNoContent());
+
+        login("user", "user1234").andExpect(status().isUnauthorized());
+        login("user", "nueva1234").andExpect(status().isOk());
+    }
+
+    @Test
+    void cambiarPasswordConDatosMalosDa400() throws Exception {
+        String token = token("user", "user1234");
+
+        cambiarPassword(token, "mala", "nueva1234", "nueva1234").andExpect(status().isBadRequest());
+        cambiarPassword(token, "user1234", "nueva1234", "otra12345").andExpect(status().isBadRequest());
+        cambiarPassword(token, "user1234", "corta", "corta").andExpect(status().isBadRequest());
+        cambiarPassword(token, "user1234", "ñ".repeat(40), "ñ".repeat(40)).andExpect(status().isBadRequest());
+
+        login("user", "user1234").andExpect(status().isOk());
+    }
+
     // ---------- Ayudas ----------
 
     private ResultActions registrar(String username, String email, String password, String verify)
@@ -177,6 +213,16 @@ class AuthControllerTests {
 
     private ResultActions getConToken(String url, String token) throws Exception {
         return mvc.perform(get(url).header(HttpHeaders.AUTHORIZATION, "Bearer " + token));
+    }
+
+    private ResultActions cambiarPassword(String token, String actual, String nueva, String repetida)
+            throws Exception {
+        return mvc.perform(put("/auth/password")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"oldPassword":"%s","newPassword":"%s","verifyNewPassword":"%s"}
+                        """.formatted(actual, nueva, repetida)));
     }
 
     private void desactivar(String username) {
