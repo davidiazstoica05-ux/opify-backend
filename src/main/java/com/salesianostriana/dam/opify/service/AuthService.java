@@ -17,11 +17,15 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
 public class AuthService {
+
+    /** BCrypt no admite más de 72 bytes, y una "ñ" o una tilde ocupan 2. */
+    private static final int MAX_BYTES_PASSWORD = 72;
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
@@ -36,6 +40,9 @@ public class AuthService {
     public UsuarioResponse registrar(RegisterRequest request) {
         if (!request.password().equals(request.verifyPassword())) {
             throw new PeticionIncorrectaException("Las contraseñas no coinciden");
+        }
+        if (request.password().getBytes(StandardCharsets.UTF_8).length > MAX_BYTES_PASSWORD) {
+            throw new PeticionIncorrectaException("La contraseña es demasiado larga");
         }
         if (usuarioRepository.existsByUsername(request.username())) {
             throw new ConflictoException("Ya existe un usuario con ese nombre de usuario");
