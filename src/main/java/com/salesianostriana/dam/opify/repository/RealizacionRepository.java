@@ -13,6 +13,12 @@ public interface RealizacionRepository extends JpaRepository<Realizacion, Long> 
     Page<Realizacion> findByUsuarioId(Long usuarioId, Pageable pageable);
 
     @EntityGraph("Realizacion.resumen")
+    Page<Realizacion> findByUsuarioIdAndTestId(Long usuarioId, Long testId, Pageable pageable);
+
+    @EntityGraph("Realizacion.resumen")
+    Page<Realizacion> findByTestId(Long testId, Pageable pageable);
+
+    @EntityGraph("Realizacion.resumen")
     Page<Realizacion> findAllBy(Pageable pageable);
 
     /** Listado de ADMIN filtrado por test (A12). */
