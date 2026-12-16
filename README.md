@@ -6,7 +6,7 @@ Proyecto interdisciplinar de 2º DAM (Salesianos Triana). El front está en el r
 ## Stack
 
 - Java 21 · Spring Boot 4.2 (Web MVC, Data JPA, Security, Validation)
-- Spring Security (de momento todo público: el login con JWT es una issue pendiente) · roles `USER` y `ADMIN`
+- Spring Security con JWT (stateless) · roles `USER` y `ADMIN`
 - H2 en memoria (perfil `dev`) · PostgreSQL (perfil `prod`)
 - Lombok
 
@@ -22,7 +22,7 @@ mvnw.cmd spring-boot:run        # Windows
 Arranca en `http://localhost:8080` con el perfil `dev`: base de datos H2 en memoria
 que se rellena con datos de prueba en cada arranque (`config/DataSeed.java`).
 
-Usuarios de prueba (servirán cuando esté el login):
+Usuarios de prueba:
 
 | Usuario | Contraseña | Rol |
 |---|---|---|
@@ -34,7 +34,11 @@ Consola de la BD: `http://localhost:8080/h2-console` (JDBC URL `jdbc:h2:mem:opif
 
 ### Probar que funciona
 
-Con el navegador o Postman (de momento no hace falta token):
+Con Postman: primero haz login y copia el `token` de la respuesta.
+
+- `POST http://localhost:8080/auth/login` con `{ "username": "user", "password": "user1234" }`
+
+En el resto de peticiones, ponlo en *Authorization → Bearer Token* (el de `admin` para `/admin/**`):
 
 - `GET http://localhost:8080/tests` → listado paginado de tests
 - `GET http://localhost:8080/tests/1` → ficha de un test con sus preguntas
@@ -46,10 +50,12 @@ Con el navegador o Postman (de momento no hace falta token):
 ```bash
 SPRING_PROFILES_ACTIVE=prod \
 DB_URL=jdbc:postgresql://localhost:5432/opify DB_USER=opify DB_PASSWORD=... \
+JWT_SECRET=... \
 ./mvnw spring-boot:run
 ```
 
-En `prod` no se cargan datos de prueba y la BD es persistente.
+En `prod` no se cargan datos de prueba y la BD es persistente. `JWT_SECRET` es obligatorio (Base64,
+mínimo 256 bits, p. ej. `openssl rand -base64 32`): si falta, la app no arranca.
 
 ## Estructura
 
@@ -60,7 +66,7 @@ src/main/java/com/salesianostriana/dam/opify
 ├── dto/          Records de entrada (*Request) y salida (*Response). Nunca se devuelve una entidad
 ├── service/      Lógica de negocio y mapeo entidad -> DTO (dentro de @Transactional)
 ├── controller/   Endpoints REST
-├── security/     SecurityConfig provisional (todo permitAll, CORS y PasswordEncoder)
+├── security/     SecurityConfig, JwtService, filtro JWT y errores 401/403
 ├── error/        Excepciones propias y GlobalExceptionHandler (Problem Details)
 └── config/       DataSeed (solo perfil dev)
 ```
