@@ -20,6 +20,10 @@ public final class TestSpecifications {
                 cb.like(cb.lower(root.get("descripcion")), patron));
     }
 
+    public static Specification<Test> publicado() {
+        return (root, query, cb) -> cb.isTrue(root.get("publicado"));
+    }
+
     public static Specification<Test> conEtiqueta(Long etiquetaId) {
         if (etiquetaId == null) {
             return Specification.unrestricted();
