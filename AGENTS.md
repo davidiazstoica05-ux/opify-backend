@@ -45,10 +45,11 @@ Entrega de la v1.0: **23/12/2026 a las 11:00**.
 
 ### Reglas para no bloquearnos
 
-1. La seguridad sigue en `permitAll` hasta que se mergee la HU-02 (JWT). Pon ya `@PreAuthorize` con su rol en tus endpoints.
-2. Para "el usuario actual" usa siempre el servicio `UsuarioActual` (de momento devuelve el usuario `user` del `DataSeed`).
-   Lo crea la HU-01: si aún no está en `develop`, avisa en vez de inventarte otro.
-3. En el front, los guards (`authGuard`, `roleGuard`) dejan pasar a todo el mundo: entra directamente en `/app/...` o `/admin/...`.
+1. La API pide token (JWT) en todo salvo registro y login. Pon `@PreAuthorize` con su rol en cada endpoint.
+2. Para "el usuario actual" usa siempre `UsuarioActual` en el back (devuelve el usuario del token) y
+   `AuthService` en el front. No te inventes otro.
+3. En el front, `/app/...` y `/admin/...` piden sesión: arranca también el back y entra con
+   `user` / `user1234` (USER) o `admin` / `admin1234` (ADMIN).
 4. Si necesitas más datos de prueba, añádelos al `DataSeed` en un bloque propio y comentado con tu nombre.
 5. Un controller y un service por HU: no toques ficheros de otra HU.
 6. Si cambias un DTO, cambia en la misma PR el back, la interface del front y `docs/API.md`, y avisa al grupo.
