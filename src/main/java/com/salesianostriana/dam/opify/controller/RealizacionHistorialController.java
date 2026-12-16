@@ -9,6 +9,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpStatus;
 
 /**
  * HU-07: historial de realizaciones.
@@ -29,5 +30,13 @@ public class RealizacionHistorialController {
     public PageResponse<RealizacionResumenResponse> findMias(
             @PageableDefault(size = 10, sort = "fechaInicio", direction = Sort.Direction.DESC) Pageable pageable) {
         return historialService.findMias(pageable);
+    }
+
+    /** U7 y A13 · DELETE /realizaciones/{id}: dueño o ADMIN. */
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    @DeleteMapping("/realizaciones/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void borrar(@PathVariable Long id) {
+        historialService.borrar(id);
     }
 }
