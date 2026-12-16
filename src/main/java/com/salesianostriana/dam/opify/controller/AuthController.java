@@ -1,0 +1,29 @@
+package com.salesianostriana.dam.opify.controller;
+
+import com.salesianostriana.dam.opify.dto.auth.RegisterRequest;
+import com.salesianostriana.dam.opify.dto.usuario.UsuarioResponse;
+import com.salesianostriana.dam.opify.service.AuthService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/auth")
+@RequiredArgsConstructor
+public class AuthController {
+
+    private final AuthService authService;
+
+    @PostMapping("/register")
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("permitAll()")
+    public UsuarioResponse registrar(@Valid @RequestBody RegisterRequest request) {
+        return authService.registrar(request);
+    }
+}
