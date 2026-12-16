@@ -34,7 +34,7 @@ Leyenda de estado: ✅ implementado en la base · ⬜ pendiente (una issue cada 
 |---|---|---|---|---|---|---|
 | ✅ | GET | `/tests` | autenticado (USER solo ve publicados; hoy devuelve todos) | – | `PageResponse<TestResumenResponse>` | U2, A2 |
 | ✅ | GET | `/tests/{id}` | autenticado | – | `TestDetalleResponse` | U3, A3 |
-| ⬜ | GET | `/tests?q=&etiqueta=` | autenticado | – | filtros por texto y etiqueta | U2, A2 |
+| ✅ | GET | `/tests?q=&etiqueta=` | autenticado | – | `PageResponse<TestResumenResponse>`; `q` busca en nombre y descripción, `etiqueta` es su id | U2, A2 |
 | ⬜ | POST | `/tests` | ADMIN | `TestRequest` | 201 `TestDetalleResponse` | A4 |
 | ⬜ | PUT | `/tests/{id}` | ADMIN | `TestRequest` | `TestDetalleResponse` | A4 |
 | ⬜ | DELETE | `/tests/{id}` | ADMIN | – | 204 | A5 |

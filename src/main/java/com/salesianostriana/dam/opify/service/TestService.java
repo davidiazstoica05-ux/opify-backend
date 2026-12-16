@@ -4,9 +4,12 @@ import com.salesianostriana.dam.opify.dto.common.PageResponse;
 import com.salesianostriana.dam.opify.dto.test.TestDetalleResponse;
 import com.salesianostriana.dam.opify.dto.test.TestResumenResponse;
 import com.salesianostriana.dam.opify.error.EntidadNoEncontradaException;
+import com.salesianostriana.dam.opify.model.Test;
 import com.salesianostriana.dam.opify.repository.TestRepository;
+import com.salesianostriana.dam.opify.repository.TestSpecifications;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,8 +28,11 @@ public class TestService {
     private final TestRepository testRepository;
 
     @Transactional(readOnly = true)
-    public PageResponse<TestResumenResponse> findAll(Pageable pageable) {
-        return PageResponse.of(testRepository.findAllBy(pageable), TestResumenResponse::of);
+    public PageResponse<TestResumenResponse> findAll(String q, Long etiquetaId, Pageable pageable) {
+        Specification<Test> filtros = Specification.allOf(
+                TestSpecifications.conTexto(q),
+                TestSpecifications.conEtiqueta(etiquetaId));
+        return PageResponse.of(testRepository.findAll(filtros, pageable), TestResumenResponse::of);
     }
 
     @Transactional(readOnly = true)
