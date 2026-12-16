@@ -67,10 +67,17 @@ Leyenda de estado: ✅ implementado en la base · ⬜ pendiente (una issue cada 
 |---|---|---|---|---|---|---|
 | ⬜ | POST | `/tests/{id}/realizaciones` | USER | – | 201 `RealizacionEnCursoResponse` | U4 |
 | ⬜ | POST | `/realizaciones/{id}/finalizar` | USER (dueño) | `FinalizarRealizacionRequest` | `RealizacionDetalleResponse` | U4 → U5 |
-| ⬜ | GET | `/realizaciones/mias` | USER | – | `PageResponse<RealizacionResumenResponse>` | U6 |
+| ✅ | GET | `/realizaciones/mias` | USER | – | `PageResponse<RealizacionResumenResponse>` | U6 |
 | ⬜ | GET | `/realizaciones/{id}` | dueño o ADMIN | – | `RealizacionDetalleResponse` | U5 |
-| ⬜ | DELETE | `/realizaciones/{id}` | dueño o ADMIN | – | 204 | U7, A13 |
-| ⬜ | GET | `/admin/realizaciones` | ADMIN | – | `PageResponse<RealizacionResumenResponse>` | A12 |
+| ✅ | DELETE | `/realizaciones/{id}` | dueño o ADMIN | – | 204 | U7, A13 |
+| ✅ | GET | `/admin/realizaciones` | ADMIN | – | `PageResponse<RealizacionResumenResponse>` | A12 |
+
+**Detalles del historial (HU-07)**
+
+- `GET /realizaciones/mias`: paginado, más recientes primero por defecto (`sort=fechaInicio,desc`). Incluye las que están `EN_CURSO`.
+- `GET /admin/realizaciones`: parámetros opcionales `usuarioId` y `testId` (se pueden combinar) además de `page`, `size` y `sort`.
+- `DELETE /realizaciones/{id}`: 404 si no existe; **403** si es de otro usuario y quien llama no es ADMIN.
+  Borra también sus respuestas. Una realización `EN_CURSO` también se puede borrar.
 
 ## Favoritos
 
