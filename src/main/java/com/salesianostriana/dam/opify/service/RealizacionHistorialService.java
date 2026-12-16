@@ -1,5 +1,6 @@
 package com.salesianostriana.dam.opify.service;
 
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -59,5 +60,24 @@ public class RealizacionHistorialService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No puedes borrar una realización de otro usuario");
         }
         realizacionRepository.delete(realizacion);
+    }
+
+    /** A12: realizaciones de todos los usuarios. Los dos filtros son opcionales (null = sin filtrar). */
+    @Transactional(readOnly = true)
+    public PageResponse<RealizacionResumenResponse> findAllAdmin(Long usuarioId, Long testId, Pageable pageable) {
+        return PageResponse.of(buscar(usuarioId, testId, pageable), RealizacionResumenResponse::of);
+    }
+
+    private Page<Realizacion> buscar(Long usuarioId, Long testId, Pageable pageable) {
+        if (usuarioId != null && testId != null) {
+            return realizacionRepository.findByUsuarioIdAndTestId(usuarioId, testId, pageable);
+        }
+        if (usuarioId != null) {
+            return realizacionRepository.findByUsuarioId(usuarioId, pageable);
+        }
+        if (testId != null) {
+            return realizacionRepository.findByTestId(testId, pageable);
+        }
+        return realizacionRepository.findAllBy(pageable);
     }
 }
