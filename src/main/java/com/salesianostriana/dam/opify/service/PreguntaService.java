@@ -1,5 +1,10 @@
 package com.salesianostriana.dam.opify.service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.salesianostriana.dam.opify.dto.common.PageResponse;
 import com.salesianostriana.dam.opify.dto.pregunta.OpcionRequest;
 import com.salesianostriana.dam.opify.dto.pregunta.PreguntaRequest;
@@ -12,11 +17,8 @@ import com.salesianostriana.dam.opify.model.Pregunta;
 import com.salesianostriana.dam.opify.repository.PreguntaRepository;
 import com.salesianostriana.dam.opify.repository.RespuestaUsuarioRepository;
 import com.salesianostriana.dam.opify.repository.TestPreguntaRepository;
+
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 
 
@@ -36,7 +38,7 @@ public class PreguntaService {
             resultado = preguntaRepository.findAll(pageable);
 
         } else{
-            resultado = preguntaRepository.findByEnunciadoContainingIgnoreCase(texto,pageable);
+            resultado = preguntaRepository.buscarPorEnunciadoSinAcento(texto , pageable);
         }
 
         return PageResponse.of(resultado,p -> PreguntaResponse.of(p));
