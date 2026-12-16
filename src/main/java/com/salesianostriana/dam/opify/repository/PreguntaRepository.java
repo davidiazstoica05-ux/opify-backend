@@ -16,5 +16,11 @@ public interface PreguntaRepository extends JpaRepository<Pregunta, Long> {
     Optional<Pregunta> findConOpcionesById(Long id);
 
 
-    Page<Pregunta> findByEnunciadoContainingIgnoreCase(String enunciado, Pageable pageable);
+    // translate quita las tildes en los dos lados: "andalucia" encuentra "Andalucía" (vale en H2 y PostgreSQL)
+    @Query("""
+            select p from Pregunta p
+            where function('translate' as String, lower(p.enunciado), 'áéíóúü', 'aeiouu')
+                  like concat('%', function('translate' as String, lower(:texto), 'áéíóúü', 'aeiouu'), '%')
+            """)
+    Page<Pregunta> buscarPorEnunciado(String texto, Pageable pageable);
 }

@@ -36,7 +36,7 @@ public class PreguntaService {
             resultado = preguntaRepository.findAll(pageable);
 
         } else{
-            resultado = preguntaRepository.findByEnunciadoContainingIgnoreCase(texto,pageable);
+            resultado = preguntaRepository.buscarPorEnunciado(texto, pageable);
         }
 
         return PageResponse.of(resultado,p -> PreguntaResponse.of(p));
