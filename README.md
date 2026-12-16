@@ -98,7 +98,7 @@ Ver [`docs/API.md`](docs/API.md): todos los endpoints, sus DTOs y cuáles están
 
 1. Cada funcionalidad es una **issue**.
 2. Rama desde `develop`: `feature/<n-issue>-descripcion-corta`.
-3. Pull request a `develop` con **2 aprobaciones** del equipo.
+3. Pull request a `develop` con **1 aprobación** de un compañero.
 4. Para entregar: merge de `develop` a `main` y tag `v1.0`.
 
 La carpeta [`ia/`](ia/) guarda las exportaciones de las conversaciones con IA de cada miembro.
