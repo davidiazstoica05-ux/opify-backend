@@ -159,6 +159,14 @@ public class DataSeed implements ApplicationRunner {
         favoritoRepository.save(Favorito.builder().usuario(user).test(t2).build());
         favoritoRepository.save(Favorito.builder().usuario(lucia).test(t1).build());
 
+        // ---------- HU-07 (Javi): más realizaciones para probar el historial ----------
+        // Sin respuestas guardadas: sirven para los listados (U6, A12), no para la corrección (U5).
+        // Con ellas "user" tiene 3 (una en curso) y "lucia" 2, y hay varios tests y fechas distintas.
+        realizacionSinRespuestas(user, t2, EstadoRealizacion.FINALIZADA, 3, 7.5, 3, 1, 0);
+        realizacionSinRespuestas(user, t1, EstadoRealizacion.EN_CURSO, 0, 0, 0, 0, 0);
+        realizacionSinRespuestas(lucia, t1, EstadoRealizacion.FINALIZADA, 2, 10, 4, 0, 0);
+        realizacionSinRespuestas(lucia, t2, EstadoRealizacion.FINALIZADA, 5, 5, 2, 1, 1);
+
         log.info("DataSeed: {} usuarios, {} etiquetas, {} preguntas, {} tests, {} realizaciones, {} favoritos",
                 usuarioRepository.count(), etiquetaRepository.count(), preguntaRepository.count(),
                 testRepository.count(), realizacionRepository.count(), favoritoRepository.count());
@@ -191,5 +199,29 @@ public class DataSeed implements ApplicationRunner {
                 .correcta(ok)
                 .puntos(puntos)
                 .build();
+    }
+
+    
+    /**
+     * HU-07 (Javi): realización de ejemplo sin respuestas. Máximo fijo de 4 puntos; los puntos
+     * obtenidos salen de la nota. Una realización EN_CURSO empieza hace unos minutos y no tiene fin.
+     */
+    private void realizacionSinRespuestas(Usuario usuario, Test test, EstadoRealizacion estado, int diasAtras,
+                                          double nota, int aciertos, int fallos, int enBlanco) {
+        boolean finalizada = estado == EstadoRealizacion.FINALIZADA;
+        LocalDateTime inicio = finalizada
+                ? LocalDateTime.now().minusDays(diasAtras)
+                : LocalDateTime.now().minusMinutes(10);
+        realizacionRepository.save(Realizacion.builder()
+                .usuario(usuario)
+                .test(test)
+                .fechaInicio(inicio)
+                .fechaFin(finalizada ? inicio.plusMinutes(8) : null)
+                .estado(estado)
+                .puntuacionObtenida(nota * 4 / 10)
+                .puntuacionMaxima(4)
+                .nota(nota)
+                .aciertos(aciertos).fallos(fallos).enBlanco(enBlanco)
+                .build());
     }
 }
