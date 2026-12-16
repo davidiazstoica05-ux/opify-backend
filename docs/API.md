@@ -43,11 +43,11 @@ Leyenda de estado: ✅ implementado en la base · ⬜ pendiente (una issue cada 
 
 | Estado | Método | Ruta | Rol | Body | Respuesta | Pantalla |
 |---|---|---|---|---|---|---|
-| ⬜ | GET | `/preguntas` | ADMIN | – | `PageResponse<PreguntaResponse>` | A6 |
-| ⬜ | GET | `/preguntas/{id}` | ADMIN | – | `PreguntaResponse` | A7 |
-| ⬜ | POST | `/preguntas` | ADMIN | `PreguntaRequest` | 201 `PreguntaResponse` | A8 |
-| ⬜ | PUT | `/preguntas/{id}` | ADMIN | `PreguntaRequest` | `PreguntaResponse` | A8 |
-| ⬜ | DELETE | `/preguntas/{id}` | ADMIN | – | 204 (409 si está en algún test) | A9 |
+| ✅ | GET | `/preguntas` | ADMIN | – | `PageResponse<PreguntaResponse>` | A6 |
+| ✅ | GET | `/preguntas/{id}` | ADMIN | – | `PreguntaResponse` | A7 |
+| ✅ | POST | `/preguntas` | ADMIN | `PreguntaRequest` | 201 `PreguntaResponse` (400 si ninguna opción es correcta) | A8 |
+| ✅ | PUT | `/preguntas/{id}` | ADMIN | `PreguntaRequest` | `PreguntaResponse` (409 si ya se ha contestado) | A8 |
+| ✅ | DELETE | `/preguntas/{id}` | ADMIN | – | 204 (409 si está en algún test o si ya se ha contestado) | A9 |
 
 > Ojo con los nombres: `Opcion` es cada una de las alternativas (A, B, C, D) de una pregunta.
 > Lo que contesta el usuario es `RespuestaUsuario`.
