@@ -3,6 +3,8 @@ package com.salesianostriana.dam.opify.error;
 import org.springframework.http.*;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -54,6 +56,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(AuthenticationException.class)
     public ProblemDetail handleNoAutenticado(AuthenticationException ex) {
         return noAutenticado();
+    }
+
+    /**
+     * 401 del login. Mismo mensaje para usuario inexistente, contraseña mala o cuenta
+     * desactivada: así no revelamos qué usuarios existen. Spring elige este handler
+     * antes que el de AuthenticationException por ser más específico.
+     */
+    @ExceptionHandler({BadCredentialsException.class, DisabledException.class})
+    public ProblemDetail handleLoginFallido(AuthenticationException ex) {
+        return problema(HttpStatus.UNAUTHORIZED, "No autenticado",
+                "Usuario o contraseña incorrectos", "credenciales-incorrectas");
     }
 
     /**

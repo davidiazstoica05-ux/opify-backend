@@ -1,5 +1,7 @@
 package com.salesianostriana.dam.opify.controller;
 
+import com.salesianostriana.dam.opify.dto.auth.LoginRequest;
+import com.salesianostriana.dam.opify.dto.auth.LoginResponse;
 import com.salesianostriana.dam.opify.dto.auth.RegisterRequest;
 import com.salesianostriana.dam.opify.dto.usuario.UsuarioResponse;
 import com.salesianostriana.dam.opify.service.AuthService;
@@ -25,5 +27,11 @@ public class AuthController {
     @PreAuthorize("permitAll()")
     public UsuarioResponse registrar(@Valid @RequestBody RegisterRequest request) {
         return authService.registrar(request);
+    }
+
+    @PostMapping("/login")
+    @PreAuthorize("permitAll()")
+    public LoginResponse login(@Valid @RequestBody LoginRequest request) {
+        return authService.login(request);
     }
 }

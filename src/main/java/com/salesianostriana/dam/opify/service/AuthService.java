@@ -1,15 +1,23 @@
 package com.salesianostriana.dam.opify.service;
 
+import com.salesianostriana.dam.opify.dto.auth.LoginRequest;
+import com.salesianostriana.dam.opify.dto.auth.LoginResponse;
 import com.salesianostriana.dam.opify.dto.auth.RegisterRequest;
 import com.salesianostriana.dam.opify.dto.usuario.UsuarioResponse;
 import com.salesianostriana.dam.opify.error.ConflictoException;
 import com.salesianostriana.dam.opify.error.PeticionIncorrectaException;
 import com.salesianostriana.dam.opify.model.Usuario;
 import com.salesianostriana.dam.opify.repository.UsuarioRepository;
+import com.salesianostriana.dam.opify.security.JwtService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -17,6 +25,8 @@ public class AuthService {
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AuthenticationManager authenticationManager;
+    private final JwtService jwtService;
 
     /**
      * Registro público. El rol no viene en la petición: siempre es USER (valor por
@@ -43,5 +53,21 @@ public class AuthService {
                 .build());
 
         return UsuarioResponse.of(usuario);
+    }
+
+    /**
+     * Comprueba las credenciales y devuelve el token. Si fallan (o la cuenta está
+     * desactivada), authenticate() lanza AuthenticationException -> 401.
+     */
+    @Transactional
+    public LoginResponse login(LoginRequest request) {
+        Authentication autenticacion = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(request.username(), request.password()));
+        Usuario usuario = (Usuario) autenticacion.getPrincipal();
+
+        // Se ha cargado dentro de esta transacción: JPA guarda el cambio al terminar.
+        usuario.setUltimoAcceso(LocalDateTime.now());
+
+        return new LoginResponse(jwtService.generarToken(usuario), UsuarioResponse.of(usuario));
     }
 }
