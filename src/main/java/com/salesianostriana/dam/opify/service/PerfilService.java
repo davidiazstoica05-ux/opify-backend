@@ -30,15 +30,22 @@ public class PerfilService {
     public UsuarioResponse actualizar(UpdatePerfilRequest request) {
         Usuario usuario = usuarioActual.get();
 
-        if (usuarioRepository.existsByEmailAndIdNot(request.email(), usuario.getId())) {
+        // Quitamos espacios al principio y al final ("  Pablo  " -> "Pablo"). No hay null:
+        // @NotBlank en el DTO ya lo ha rechazado con un 400 antes de llegar aquí.
+        String nombre = request.nombre().strip();
+        String email = request.email().strip();
+        // Apellidos es opcional: si llega null, vacío o con solo espacios, se guarda null.
+        String apellidos = request.apellidos() == null || request.apellidos().isBlank()
+                ? null : request.apellidos().strip();
+
+        // Se comprueba con el email ya limpio, que es el que se va a guardar.
+        if (usuarioRepository.existsByEmailAndIdNot(email, usuario.getId())) {
             throw new ConflictoException("Ya existe un usuario con ese email");
         }
 
-        usuario.setNombre(request.nombre());
-        // Apellidos es opcional: si llega vacío o con solo espacios, se guarda null.
-        usuario.setApellidos(request.apellidos() == null || request.apellidos().isBlank()
-                ? null : request.apellidos());
-        usuario.setEmail(request.email());
+        usuario.setNombre(nombre);
+        usuario.setApellidos(apellidos);
+        usuario.setEmail(email);
 
         // No hace falta save(): la entidad está gestionada por JPA dentro de esta
         // transacción y los cambios se guardan solos al terminar.
