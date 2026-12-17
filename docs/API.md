@@ -65,8 +65,8 @@ Usuarios de prueba (perfil `dev`): `user` / `user1234` y `lucia` / `lucia1234` (
 **Editar mi perfil (`PUT /auth/me`).** Cambia nombre, apellidos y email del usuario del token
 (el username y el rol no se cambian aquí). Sirve para USER y ADMIN.
 
-- `nombre` y `email` son obligatorios: `null`, ausentes, vacíos o solo espacios dan **400** con `errores`.
-- Se quitan los espacios del principio y del final. `apellidos` es opcional: si llega vacío, se guarda `null`.
+- `nombre`, `apellidos` y `email` son obligatorios: `null`, ausentes, vacíos o solo espacios dan **400** con `errores`.
+- Se quitan los espacios del principio y del final.
 - **409** si el email ya lo usa otro usuario. Enviar tu propio email no es conflicto.
 
 **Darme de baja (`DELETE /auth/me`).** Solo USER: un ADMIN recibe **403** (`sin-permiso`).

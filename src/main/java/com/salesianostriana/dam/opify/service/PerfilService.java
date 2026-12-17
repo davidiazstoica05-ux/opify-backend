@@ -33,10 +33,8 @@ public class PerfilService {
         // Quitamos espacios al principio y al final ("  Pablo  " -> "Pablo"). No hay null:
         // @NotBlank en el DTO ya lo ha rechazado con un 400 antes de llegar aquí.
         String nombre = request.nombre().strip();
+        String apellidos = request.apellidos().strip();
         String email = request.email().strip();
-        // Apellidos es opcional: si llega null, vacío o con solo espacios, se guarda null.
-        String apellidos = request.apellidos() == null || request.apellidos().isBlank()
-                ? null : request.apellidos().strip();
 
         // Se comprueba con el email ya limpio, que es el que se va a guardar.
         if (usuarioRepository.existsByEmailAndIdNot(email, usuario.getId())) {

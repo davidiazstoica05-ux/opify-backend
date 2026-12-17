@@ -80,7 +80,7 @@ class PerfilControllerTests {
     @Test
     void editarPerfilConElEmailDeOtroDa409() throws Exception {
         editarPerfil(token("user", "user1234"), """
-                {"nombre":"Pablo","email":"lucia@opify.dam"}
+                {"nombre":"Pablo","apellidos":"Opositor","email":"lucia@opify.dam"}
                 """)
                 .andExpect(status().isConflict());
 
@@ -88,25 +88,37 @@ class PerfilControllerTests {
     }
 
     @Test
-    void editarPerfilQuitaEspaciosYApellidosVaciosSonNull() throws Exception {
+    void editarPerfilQuitaEspacios() throws Exception {
         editarPerfil(token("user", "user1234"), """
-                {"nombre":"  Pablo  ","apellidos":"   ","email":"user@opify.dam"}
+                {"nombre":"  Pablo  ","apellidos":"  Opositor  ","email":"user@opify.dam"}
                 """)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nombre").value("Pablo"))
-                .andExpect(jsonPath("$.apellidos").isEmpty());
+                .andExpect(jsonPath("$.apellidos").value("Opositor"));
 
-        assertThat(usuario("user").getApellidos()).isNull();
+        assertThat(usuario("user").getApellidos()).isEqualTo("Opositor");
     }
 
     @Test
-    void editarPerfilSinApellidosLosDejaANull() throws Exception {
-        editarPerfil(token("user", "user1234"), """
-                {"nombre":"Pablo","email":"user@opify.dam"}
-                """)
-                .andExpect(status().isOk());
+    void losApellidosSonObligatorios() throws Exception {
+        String token = token("user", "user1234");
 
-        assertThat(usuario("user").getApellidos()).isNull();
+        // null, sin el campo, vacío y solo espacios: los cuatro los rechaza @NotBlank.
+        for (String json : new String[]{
+                """
+                {"nombre":"Pablo","apellidos":null,"email":"user@opify.dam"}""",
+                """
+                {"nombre":"Pablo","email":"user@opify.dam"}""",
+                """
+                {"nombre":"Pablo","apellidos":"","email":"user@opify.dam"}""",
+                """
+                {"nombre":"Pablo","apellidos":"   ","email":"user@opify.dam"}"""}) {
+            editarPerfil(token, json)
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.errores[*].campo").value(hasItem("apellidos")));
+        }
+
+        assertThat(usuario("user").getApellidos()).isEqualTo("Opositor");
     }
 
     @Test
@@ -116,13 +128,13 @@ class PerfilControllerTests {
         // null, sin el campo, vacío y solo espacios: los cuatro los rechaza @NotBlank.
         for (String json : new String[]{
                 """
-                {"nombre":null,"email":"user@opify.dam"}""",
+                {"nombre":null,"apellidos":"Opositor","email":"user@opify.dam"}""",
                 """
-                {"email":"user@opify.dam"}""",
+                {"apellidos":"Opositor","email":"user@opify.dam"}""",
                 """
-                {"nombre":"","email":"user@opify.dam"}""",
+                {"nombre":"","apellidos":"Opositor","email":"user@opify.dam"}""",
                 """
-                {"nombre":"   ","email":"user@opify.dam"}"""}) {
+                {"nombre":"   ","apellidos":"Opositor","email":"user@opify.dam"}"""}) {
             editarPerfil(token, json)
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.errores[*].campo").value(hasItem("nombre")));
@@ -137,13 +149,13 @@ class PerfilControllerTests {
 
         for (String json : new String[]{
                 """
-                {"nombre":"Pablo","email":null}""",
+                {"nombre":"Pablo","apellidos":"Opositor","email":null}""",
                 """
-                {"nombre":"Pablo"}""",
+                {"nombre":"Pablo","apellidos":"Opositor"}""",
                 """
-                {"nombre":"Pablo","email":""}""",
+                {"nombre":"Pablo","apellidos":"Opositor","email":""}""",
                 """
-                {"nombre":"Pablo","email":"esto-no-es-un-email"}"""}) {
+                {"nombre":"Pablo","apellidos":"Opositor","email":"esto-no-es-un-email"}"""}) {
             editarPerfil(token, json)
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.errores[*].campo").value(hasItem("email")));
@@ -157,7 +169,7 @@ class PerfilControllerTests {
         mvc.perform(put("/auth/me")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"nombre":"Pablo","email":"user@opify.dam"}
+                                {"nombre":"Pablo","apellidos":"Opositor","email":"user@opify.dam"}
                                 """))
                 .andExpect(status().isUnauthorized());
     }
