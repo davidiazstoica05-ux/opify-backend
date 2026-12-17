@@ -131,8 +131,17 @@ Usuarios de prueba (perfil `dev`): `user` / `user1234` y `lucia` / `lucia1234` (
 
 | Estado | Método | Ruta | Rol | Body | Respuesta | Pantalla |
 |---|---|---|---|---|---|---|
-| ⬜ | GET | `/estadisticas/mias` | USER | – | `EstadisticasResponse` | U1, U8 |
+| ✅ | GET | `/estadisticas/mias?ultimas=10` | USER | – | `EstadisticasResponse` | U1, U8 |
 | ✅ | GET | `/admin/resumen` | ADMIN | – | `AdminResumenResponse` | A1 |
+
+
+**Detalles de las estadísticas (HU-08)**
+
+- `ultimas` solo admite **10, 20 o 50** (por defecto 10); cualquier otro valor da **400**. Se tienen en cuenta las últimas N realizaciones **finalizadas** del usuario (las que están en curso no cuentan).
+- `evolucion` va ordenada de la **más antigua a la más nueva** (lista para pintarla de izquierda a derecha).
+- `porEtiqueta` va en orden alfabético; cada realización cuenta una vez en cada etiqueta de su test.
+- Sin realizaciones finalizadas devuelve todo a 0 y las dos listas vacías (no da error).
+- `notaMedia` y la nota media de cada etiqueta vienen redondeadas a 2 decimales.
 
 ## Usuarios (gestión ADMIN)
 
