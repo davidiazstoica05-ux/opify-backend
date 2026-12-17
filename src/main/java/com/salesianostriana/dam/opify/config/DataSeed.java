@@ -1,9 +1,8 @@
 package com.salesianostriana.dam.opify.config;
 
-import com.salesianostriana.dam.opify.model.*;
-import com.salesianostriana.dam.opify.repository.*;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import java.time.LocalDateTime;
+import java.util.Set;
+
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
@@ -11,8 +10,27 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.Set;
+import com.salesianostriana.dam.opify.model.ColorEtiqueta;
+import com.salesianostriana.dam.opify.model.EstadoRealizacion;
+import com.salesianostriana.dam.opify.model.Etiqueta;
+import com.salesianostriana.dam.opify.model.Favorito;
+import com.salesianostriana.dam.opify.model.Opcion;
+import com.salesianostriana.dam.opify.model.PenalizacionFallo;
+import com.salesianostriana.dam.opify.model.Pregunta;
+import com.salesianostriana.dam.opify.model.Realizacion;
+import com.salesianostriana.dam.opify.model.RespuestaUsuario;
+import com.salesianostriana.dam.opify.model.Rol;
+import com.salesianostriana.dam.opify.model.Test;
+import com.salesianostriana.dam.opify.model.Usuario;
+import com.salesianostriana.dam.opify.repository.EtiquetaRepository;
+import com.salesianostriana.dam.opify.repository.FavoritoRepository;
+import com.salesianostriana.dam.opify.repository.PreguntaRepository;
+import com.salesianostriana.dam.opify.repository.RealizacionRepository;
+import com.salesianostriana.dam.opify.repository.TestRepository;
+import com.salesianostriana.dam.opify.repository.UsuarioRepository;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Datos de prueba. SOLO se ejecuta con el perfil "dev" (la BD es H2 en memoria,
@@ -159,6 +177,14 @@ public class DataSeed implements ApplicationRunner {
         favoritoRepository.save(Favorito.builder().usuario(user).test(t2).build());
         favoritoRepository.save(Favorito.builder().usuario(lucia).test(t1).build());
 
+        // ---------- HU-07 (Javi): más realizaciones para probar el historial ----------
+        // Sin respuestas guardadas: sirven para los listados (U6, A12), no para la corrección (U5).
+        // Con ellas "user" tiene 3 (una en curso) y "lucia" 2, y hay varios tests y fechas distintas.
+        realizacionSinRespuestas(user, t2, EstadoRealizacion.FINALIZADA, 3, 7.5, 3, 1, 0);
+        realizacionSinRespuestas(user, t1, EstadoRealizacion.EN_CURSO, 0, 0, 0, 0, 0);
+        realizacionSinRespuestas(lucia, t1, EstadoRealizacion.FINALIZADA, 2, 10, 4, 0, 0);
+        realizacionSinRespuestas(lucia, t2, EstadoRealizacion.FINALIZADA, 5, 5, 2, 1, 1);
+
         log.info("DataSeed: {} usuarios, {} etiquetas, {} preguntas, {} tests, {} realizaciones, {} favoritos",
                 usuarioRepository.count(), etiquetaRepository.count(), preguntaRepository.count(),
                 testRepository.count(), realizacionRepository.count(), favoritoRepository.count());
@@ -191,5 +217,29 @@ public class DataSeed implements ApplicationRunner {
                 .correcta(ok)
                 .puntos(puntos)
                 .build();
+    }
+
+    
+    /**
+     * HU-07 (Javi): realización de ejemplo sin respuestas. Máximo fijo de 4 puntos; los puntos
+     * obtenidos salen de la nota. Una realización EN_CURSO empieza hace unos minutos y no tiene fin.
+     */
+    private void realizacionSinRespuestas(Usuario usuario, Test test, EstadoRealizacion estado, int diasAtras,
+                                          double nota, int aciertos, int fallos, int enBlanco) {
+        boolean finalizada = estado == EstadoRealizacion.FINALIZADA;
+        LocalDateTime inicio = finalizada
+                ? LocalDateTime.now().minusDays(diasAtras)
+                : LocalDateTime.now().minusMinutes(10);
+        realizacionRepository.save(Realizacion.builder()
+                .usuario(usuario)
+                .test(test)
+                .fechaInicio(inicio)
+                .fechaFin(finalizada ? inicio.plusMinutes(8) : null)
+                .estado(estado)
+                .puntuacionObtenida(nota * 4 / 10)
+                .puntuacionMaxima(4)
+                .nota(nota)
+                .aciertos(aciertos).fallos(fallos).enBlanco(enBlanco)
+                .build());
     }
 }

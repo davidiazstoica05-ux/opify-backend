@@ -5,9 +5,9 @@ Este documento es **el contrato entre el back y el front**. Las interfaces de
 Si cambiáis un DTO, cambiad las dos cosas en el mismo sprint y avisad al equipo.
 
 - Base URL en desarrollo: `http://localhost:8080`
-- Autenticación: **pendiente** (issue "Registro + login + JWT"). Hasta entonces todos los
-  endpoints son públicos. Cuando exista, irá en la cabecera `Authorization: Bearer <token>`
-  (salvo registro y login) y la columna "Rol" de estas tablas dirá quién puede llamar a cada uno.
+- Autenticación: **JWT** en la cabecera `Authorization: Bearer <token>`, obligatoria en todo
+  salvo registro y login (ver [Autenticación](#autenticación)). La columna "Rol" de estas tablas
+  dice quién puede llamar a cada endpoint.
 - Fechas: ISO-8601 sin zona (`2026-12-14T16:00:59`).
 - Errores: siempre **Problem Details** (`application/problem+json`):
   `{ type, title, status, detail, instance, errores? }`. `errores` solo aparece en
@@ -17,14 +17,48 @@ Si cambiáis un DTO, cambiad las dos cosas en el mismo sprint y avisad al equipo
 
 Leyenda de estado: ✅ implementado en la base · ⬜ pendiente (una issue cada uno).
 
+## Autenticación
+
+1. `POST /auth/login` con `{ "username": "user", "password": "user1234" }` devuelve
+   `{ "token": "...", "usuario": UsuarioResponse }`.
+2. En el resto de peticiones se envía `Authorization: Bearer <token>`.
+
+El token caduca a las **8 horas** y no hay refresh token: al caducar hay que volver a iniciar sesión.
+Sus claims son `sub` (username), `rol`, `iat` y `exp`. El front puede leerlos, pero el back toma
+el rol de la base de datos, y un usuario desactivado deja de tener acceso al momento.
+
+| Status | `type` (tras `https://opify.dam/errores/`) | Cuándo |
+|---|---|---|
+| 401 | `no-autenticado` | Falta el token, está caducado o manipulado, o el usuario está desactivado |
+| 401 | `credenciales-incorrectas` | Login con usuario o contraseña mal, o cuenta desactivada |
+| 403 | `sin-permiso` | Hay sesión, pero el rol no permite esa acción |
+
+```json
+{
+  "type": "https://opify.dam/errores/no-autenticado",
+  "title": "No autenticado",
+  "status": 401,
+  "detail": "Necesitas iniciar sesión para acceder a este recurso"
+}
+```
+
+Cambiar la contraseña (`PUT /auth/password`) da **400** si la actual es incorrecta o la nueva no es
+válida. No invalida los tokens ya emitidos: siguen valiendo hasta que caducan.
+
+Errores del registro: **400** (validación, contraseñas distintas o de más de 72 bytes) y
+**409** (username o email repetidos).
+
+Usuarios de prueba (perfil `dev`): `user` / `user1234` y `lucia` / `lucia1234` (USER),
+`admin` / `admin1234` (ADMIN).
+
 ## Auth y perfil
 
 | Estado | Método | Ruta | Rol | Body | Respuesta | Pantalla |
 |---|---|---|---|---|---|---|
-| ⬜ | POST | `/auth/register` | público | `RegisterRequest` | 201 `UsuarioResponse` | Registro |
-| ⬜ | POST | `/auth/login` | público | `LoginRequest` | `LoginResponse` | Login |
-| ⬜ | GET | `/auth/me` | autenticado | – | `UsuarioResponse` | U9 |
-| ⬜ | PUT | `/auth/password` | autenticado | `ChangePasswordRequest` | 204 | U9 |
+| ✅ | POST | `/auth/register` | público | `RegisterRequest` | 201 `UsuarioResponse` | Registro |
+| ✅ | POST | `/auth/login` | público | `LoginRequest` | `LoginResponse` | Login |
+| ✅ | GET | `/auth/me` | autenticado | – | `UsuarioResponse` | U9 |
+| ✅ | PUT | `/auth/password` | autenticado | `ChangePasswordRequest` | 204 | U9 |
 | ⬜ | PUT | `/auth/me` | autenticado | `UpdatePerfilRequest` | `UsuarioResponse` | U9 |
 | ⬜ | DELETE | `/auth/me` | USER | – | 204 (baja de la cuenta) | U10 |
 
@@ -67,8 +101,21 @@ Leyenda de estado: ✅ implementado en la base · ⬜ pendiente (una issue cada 
 |---|---|---|---|---|---|---|
 | ⬜ | POST | `/tests/{id}/realizaciones` | USER | – | 201 `RealizacionEnCursoResponse` | U4 |
 | ⬜ | POST | `/realizaciones/{id}/finalizar` | USER (dueño) | `FinalizarRealizacionRequest` | `RealizacionDetalleResponse` | U4 → U5 |
-| ⬜ | GET | `/realizaciones/mias` | USER | – | `PageResponse<RealizacionResumenResponse>` | U6 |
+| ✅ | GET | `/realizaciones/mias` | USER | – | `PageResponse<RealizacionResumenResponse>` | U6 |
 | ⬜ | GET | `/realizaciones/{id}` | dueño o ADMIN | – | `RealizacionDetalleResponse` | U5 |
+| ✅ | DELETE | `/realizaciones/{id}` | dueño o ADMIN | – | 204 | U7, A13 |
+| ✅ | GET | `/admin/realizaciones` | ADMIN | – | `PageResponse<RealizacionResumenResponse>` | A12 |
+
+**Detalles del historial (HU-07)**
+
+- `GET /realizaciones/mias`: paginado, más recientes primero por defecto (`sort=fechaInicio,desc`). Incluye las que están `EN_CURSO`.
+- `GET /admin/realizaciones`: parámetros opcionales `usuarioId` y `testId` (se pueden combinar) además de `page`, `size` y `sort`.
+- `DELETE /realizaciones/{id}`: 404 si no existe; **403** si es de otro usuario y quien llama no es ADMIN.
+  Borra también sus respuestas. Una realización `EN_CURSO` también se puede borrar.
+| ✅ | POST | `/tests/{id}/realizaciones` | USER | – | 201 `RealizacionEnCursoResponse` | U4 |
+| ✅ | POST | `/realizaciones/{id}/finalizar` | USER (dueño) | `FinalizarRealizacionRequest` | `RealizacionDetalleResponse` | U4 → U5 |
+| ⬜ | GET | `/realizaciones/mias` | USER | – | `PageResponse<RealizacionResumenResponse>` | U6 |
+| ✅ | GET | `/realizaciones/{id}` | dueño o ADMIN | – | `RealizacionDetalleResponse` | U5 |
 | ⬜ | DELETE | `/realizaciones/{id}` | dueño o ADMIN | – | 204 | U7, A13 |
 | ⬜ | GET | `/admin/realizaciones` | ADMIN | – | `PageResponse<RealizacionResumenResponse>` | A12 |
 
@@ -104,4 +151,5 @@ Leyenda de estado: ✅ implementado en la base · ⬜ pendiente (una issue cada 
 - **Corrección**: una pregunta es correcta si el conjunto marcado es exactamente el de correctas.
   Fallo = ha marcado opciones pero no exactamente las correctas → resta `puntuacion * penalizacionFallo.factor`. En blanco = 0.
   Nota = `max(0, obtenida) / máxima * 10`, redondeada a 2 decimales.
+  Una realización ajena o un test sin publicar dan 404.
 - **Baja de cuenta (U10)**: ¿borrado físico o `activo = false`? Propuesta: `activo = false`.
