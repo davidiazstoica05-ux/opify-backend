@@ -78,9 +78,9 @@ así que no se pueden usar para registrar otra cuenta. El front debe cerrar la s
 
 | Estado | Método | Ruta | Rol | Body | Respuesta | Pantalla |
 |---|---|---|---|---|---|---|
-| ✅ | GET | `/tests` | autenticado (USER solo ve publicados; hoy devuelve todos) | – | `PageResponse<TestResumenResponse>` | U2, A2 |
+| ✅ | GET | `/tests` | autenticado (USER solo ve publicados) | – | `PageResponse<TestResumenResponse>` | U2, A2 |
 | ✅ | GET | `/tests/{id}` | autenticado | – | `TestDetalleResponse` | U3, A3 |
-| ⬜ | GET | `/tests?q=&etiqueta=` | autenticado | – | filtros por texto y etiqueta | U2, A2 |
+| ✅ | GET | `/tests?q=&etiqueta=` | autenticado | – | `PageResponse<TestResumenResponse>`; `q` busca en nombre y descripción, `etiqueta` es su id | U2, A2 |
 | ⬜ | POST | `/tests` | ADMIN | `TestRequest` | 201 `TestDetalleResponse` | A4 |
 | ⬜ | PUT | `/tests/{id}` | ADMIN | `TestRequest` | `TestDetalleResponse` | A4 |
 | ⬜ | DELETE | `/tests/{id}` | ADMIN | – | 204 | A5 |
@@ -113,8 +113,21 @@ así que no se pueden usar para registrar otra cuenta. El front debe cerrar la s
 |---|---|---|---|---|---|---|
 | ⬜ | POST | `/tests/{id}/realizaciones` | USER | – | 201 `RealizacionEnCursoResponse` | U4 |
 | ⬜ | POST | `/realizaciones/{id}/finalizar` | USER (dueño) | `FinalizarRealizacionRequest` | `RealizacionDetalleResponse` | U4 → U5 |
-| ⬜ | GET | `/realizaciones/mias` | USER | – | `PageResponse<RealizacionResumenResponse>` | U6 |
+| ✅ | GET | `/realizaciones/mias` | USER | – | `PageResponse<RealizacionResumenResponse>` | U6 |
 | ⬜ | GET | `/realizaciones/{id}` | dueño o ADMIN | – | `RealizacionDetalleResponse` | U5 |
+| ✅ | DELETE | `/realizaciones/{id}` | dueño o ADMIN | – | 204 | U7, A13 |
+| ✅ | GET | `/admin/realizaciones` | ADMIN | – | `PageResponse<RealizacionResumenResponse>` | A12 |
+
+**Detalles del historial (HU-07)**
+
+- `GET /realizaciones/mias`: paginado, más recientes primero por defecto (`sort=fechaInicio,desc`). Incluye las que están `EN_CURSO`.
+- `GET /admin/realizaciones`: parámetros opcionales `usuarioId` y `testId` (se pueden combinar) además de `page`, `size` y `sort`.
+- `DELETE /realizaciones/{id}`: 404 si no existe; **403** si es de otro usuario y quien llama no es ADMIN.
+  Borra también sus respuestas. Una realización `EN_CURSO` también se puede borrar.
+| ✅ | POST | `/tests/{id}/realizaciones` | USER | – | 201 `RealizacionEnCursoResponse` | U4 |
+| ✅ | POST | `/realizaciones/{id}/finalizar` | USER (dueño) | `FinalizarRealizacionRequest` | `RealizacionDetalleResponse` | U4 → U5 |
+| ⬜ | GET | `/realizaciones/mias` | USER | – | `PageResponse<RealizacionResumenResponse>` | U6 |
+| ✅ | GET | `/realizaciones/{id}` | dueño o ADMIN | – | `RealizacionDetalleResponse` | U5 |
 | ⬜ | DELETE | `/realizaciones/{id}` | dueño o ADMIN | – | 204 | U7, A13 |
 | ⬜ | GET | `/admin/realizaciones` | ADMIN | – | `PageResponse<RealizacionResumenResponse>` | A12 |
 
@@ -151,3 +164,5 @@ así que no se pueden usar para registrar otra cuenta. El front debe cerrar la s
   Fallo = ha marcado opciones pero no exactamente las correctas → resta `puntuacion * penalizacionFallo.factor`. En blanco = 0.
   Nota = `max(0, obtenida) / máxima * 10`, redondeada a 2 decimales.
 - **Baja de cuenta (U10)**: decidido en la HU-03 → `activo = false` (borrado lógico). Ver `DELETE /auth/me`.
+  Una realización ajena o un test sin publicar dan 404.
+- **Baja de cuenta (U10)**: ¿borrado físico o `activo = false`? Propuesta: `activo = false`.
