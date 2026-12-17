@@ -110,7 +110,7 @@ Usuarios de prueba (perfil `dev`): `user` / `user1234` y `lucia` / `lucia1234` (
 
 | Estado | Método | Ruta | Rol | Body | Respuesta | Pantalla |
 |---|---|---|---|---|---|---|
-| ⬜ | GET | `/favoritos` | USER | – | `PageResponse<FavoritoResponse>` | U11 |
+| ✅ | GET | `/favoritos` | USER | – | `PageResponse<FavoritoResponse>` | U11 |
 | ⬜ | PUT | `/favoritos/{testId}` | USER | – | 204 (idempotente) | U2, U3 |
 | ⬜ | DELETE | `/favoritos/{testId}` | USER | – | 204 | U2, U3, U11 |
 
