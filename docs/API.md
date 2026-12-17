@@ -66,9 +66,9 @@ Usuarios de prueba (perfil `dev`): `user` / `user1234` y `lucia` / `lucia1234` (
 
 | Estado | Método | Ruta | Rol | Body | Respuesta | Pantalla |
 |---|---|---|---|---|---|---|
-| ✅ | GET | `/tests` | autenticado (USER solo ve publicados; hoy devuelve todos) | – | `PageResponse<TestResumenResponse>` | U2, A2 |
+| ✅ | GET | `/tests` | autenticado (USER solo ve publicados) | – | `PageResponse<TestResumenResponse>` | U2, A2 |
 | ✅ | GET | `/tests/{id}` | autenticado | – | `TestDetalleResponse` | U3, A3 |
-| ⬜ | GET | `/tests?q=&etiqueta=` | autenticado | – | filtros por texto y etiqueta | U2, A2 |
+| ✅ | GET | `/tests?q=&etiqueta=` | autenticado | – | `PageResponse<TestResumenResponse>`; `q` busca en nombre y descripción, `etiqueta` es su id | U2, A2 |
 | ⬜ | POST | `/tests` | ADMIN | `TestRequest` | 201 `TestDetalleResponse` | A4 |
 | ⬜ | PUT | `/tests/{id}` | ADMIN | `TestRequest` | `TestDetalleResponse` | A4 |
 | ⬜ | DELETE | `/tests/{id}` | ADMIN | – | 204 | A5 |

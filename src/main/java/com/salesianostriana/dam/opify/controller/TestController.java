@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -17,11 +18,14 @@ public class TestController {
 
     private final TestService testService;
 
-    /** GET /tests?page=0&size=10&sort=nombre,asc */
+    /** GET /tests?q=&etiqueta=&page=0&size=10&sort=nombre,asc (etiqueta = id) */
+    @PreAuthorize("isAuthenticated()")
     @GetMapping
     public PageResponse<TestResumenResponse> findAll(
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) Long etiqueta,
             @PageableDefault(size = 10, sort = "fechaCreacion", direction = Sort.Direction.DESC) Pageable pageable) {
-        return testService.findAll(pageable);
+        return testService.findAll(q, etiqueta, pageable);
     }
 
     @GetMapping("/{id}")
