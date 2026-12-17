@@ -1,6 +1,13 @@
 package com.salesianostriana.dam.opify.error;
 
 import org.springframework.http.*;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -40,6 +47,45 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(PeticionIncorrectaException.class)
     public ProblemDetail handlePeticionIncorrecta(PeticionIncorrectaException ex) {
         return problema(HttpStatus.BAD_REQUEST, "Petición incorrecta", ex.getMessage(), "peticion-incorrecta");
+    }
+
+    /**
+     * 401: no hay usuario autenticado (sin token, o token caducado o manipulado).
+     * Llega desde ProblemDetailSecurityHandlers cuando Spring Security corta la petición.
+     */
+    @ExceptionHandler(AuthenticationException.class)
+    public ProblemDetail handleNoAutenticado(AuthenticationException ex) {
+        return noAutenticado();
+    }
+
+    /**
+     * 401 del login. Mismo mensaje para usuario inexistente, contraseña mala o cuenta
+     * desactivada: así no revelamos qué usuarios existen. Spring elige este handler
+     * antes que el de AuthenticationException por ser más específico.
+     */
+    @ExceptionHandler({BadCredentialsException.class, DisabledException.class})
+    public ProblemDetail handleLoginFallido(AuthenticationException ex) {
+        return problema(HttpStatus.UNAUTHORIZED, "No autenticado",
+                "Usuario o contraseña incorrectos", "credenciales-incorrectas");
+    }
+
+    /**
+     * 403: el usuario está autenticado pero su rol no le deja (URL o @PreAuthorize).
+     * Si quien llama es anónimo, en realidad le falta iniciar sesión: respondemos 401.
+     */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ProblemDetail handleAccesoDenegado(AccessDeniedException ex) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || auth instanceof AnonymousAuthenticationToken) {
+            return noAutenticado();
+        }
+        return problema(HttpStatus.FORBIDDEN, "Acceso denegado",
+                "No tienes permiso para realizar esta acción", "sin-permiso");
+    }
+
+    private ProblemDetail noAutenticado() {
+        return problema(HttpStatus.UNAUTHORIZED, "No autenticado",
+                "Necesitas iniciar sesión para acceder a este recurso", "no-autenticado");
     }
 
     /** Errores de @Valid: añadimos la lista de campos que fallan para que el front los pinte. */
