@@ -1,10 +1,11 @@
 package com.salesianostriana.dam.opify.repository;
 
-import com.salesianostriana.dam.opify.model.Realizacion;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.salesianostriana.dam.opify.model.Realizacion;
 
 public interface RealizacionRepository extends JpaRepository<Realizacion, Long> {
 

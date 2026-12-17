@@ -1,9 +1,8 @@
 package com.salesianostriana.dam.opify.config;
 
-import com.salesianostriana.dam.opify.model.*;
-import com.salesianostriana.dam.opify.repository.*;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import java.time.LocalDateTime;
+import java.util.Set;
+
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
@@ -11,8 +10,27 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.Set;
+import com.salesianostriana.dam.opify.model.ColorEtiqueta;
+import com.salesianostriana.dam.opify.model.EstadoRealizacion;
+import com.salesianostriana.dam.opify.model.Etiqueta;
+import com.salesianostriana.dam.opify.model.Favorito;
+import com.salesianostriana.dam.opify.model.Opcion;
+import com.salesianostriana.dam.opify.model.PenalizacionFallo;
+import com.salesianostriana.dam.opify.model.Pregunta;
+import com.salesianostriana.dam.opify.model.Realizacion;
+import com.salesianostriana.dam.opify.model.RespuestaUsuario;
+import com.salesianostriana.dam.opify.model.Rol;
+import com.salesianostriana.dam.opify.model.Test;
+import com.salesianostriana.dam.opify.model.Usuario;
+import com.salesianostriana.dam.opify.repository.EtiquetaRepository;
+import com.salesianostriana.dam.opify.repository.FavoritoRepository;
+import com.salesianostriana.dam.opify.repository.PreguntaRepository;
+import com.salesianostriana.dam.opify.repository.RealizacionRepository;
+import com.salesianostriana.dam.opify.repository.TestRepository;
+import com.salesianostriana.dam.opify.repository.UsuarioRepository;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Datos de prueba. SOLO se ejecuta con el perfil "dev" (la BD es H2 en memoria,

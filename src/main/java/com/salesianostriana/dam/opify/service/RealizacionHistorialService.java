@@ -7,13 +7,14 @@ import com.salesianostriana.dam.opify.model.Realizacion;
 import com.salesianostriana.dam.opify.model.Rol;
 import com.salesianostriana.dam.opify.model.Usuario;
 import com.salesianostriana.dam.opify.repository.RealizacionRepository;
-import lombok.RequiredArgsConstructor;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import lombok.RequiredArgsConstructor;
 
 /**
  * HU-07: historial de realizaciones (consultar y borrar).
@@ -42,7 +43,6 @@ public class RealizacionHistorialService {
     public PageResponse<RealizacionResumenResponse> findAllAdmin(Long usuarioId, Long testId, Pageable pageable) {
         return PageResponse.of(buscar(usuarioId, testId, pageable), RealizacionResumenResponse::of);
     }
-
     /**
      * U7 y A13: borra una realización. Puede hacerlo su dueño o un ADMIN.
      *
