@@ -44,4 +44,17 @@ public class PerfilService {
         // transacción y los cambios se guardan solos al terminar.
         return UsuarioResponse.of(usuario);
     }
+
+    /**
+     * U10: baja de la cuenta como soft delete (activo = false). No se borra la fila,
+     * así se conservan sus realizaciones y estadísticas.
+     *
+     * Usuario.isEnabled() devuelve activo, así que desde ese momento el login da 401
+     * y el JwtAuthenticationFilter rechaza los tokens que ya tuviera.
+     * El username y el email siguen ocupados (son unique).
+     */
+    @Transactional
+    public void darDeBaja() {
+        usuarioActual.get().setActivo(false);
+    }
 }
