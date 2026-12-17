@@ -162,7 +162,6 @@ así que no se pueden usar para registrar otra cuenta. El front debe cerrar la s
 - **Borrar una pregunta que está en algún test**: propuesta → 409 (`TestPreguntaRepository.existsByPreguntaId`).
 - **Corrección**: una pregunta es correcta si el conjunto marcado es exactamente el de correctas.
   Fallo = ha marcado opciones pero no exactamente las correctas → resta `puntuacion * penalizacionFallo.factor`. En blanco = 0.
-  Nota = `max(0, obtenida) / máxima * 10`, redondeada a 2 decimales.
-- **Baja de cuenta (U10)**: decidido en la HU-03 → `activo = false` (borrado lógico). Ver `DELETE /auth/me`.
+   Nota = `max(0, obtenida) / máxima * 10`, redondeada a 2 decimales.
   Una realización ajena o un test sin publicar dan 404.
-- **Baja de cuenta (U10)**: ¿borrado físico o `activo = false`? Propuesta: `activo = false`.
+- **Baja de cuenta (U10)**: decidido en la HU-03 → `activo = false` (borrado lógico). Ver `DELETE /auth/me`.
