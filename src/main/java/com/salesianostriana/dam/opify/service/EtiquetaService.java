@@ -33,7 +33,7 @@ public class EtiquetaService {
 
     @Transactional
     public EtiquetaResponse crear(EtiquetaRequest request) {
-        if (etiquetaRepository.existsByNombreIgnoreCase(request.nombre())) {
+        if (etiquetaRepository.contarConNombre(request.nombre(), null) > 0) {
             throw new ConflictoException("Ya existe una etiqueta con ese nombre");
         }
 
@@ -49,7 +49,7 @@ public class EtiquetaService {
     public EtiquetaResponse actualizar(Long id, EtiquetaRequest request) {
         Etiqueta etiqueta = buscarPorId(id);
 
-        if (etiquetaRepository.existsByNombreIgnoreCaseAndIdNot(request.nombre(), id)) {
+        if (etiquetaRepository.contarConNombre(request.nombre(), id) > 0) {
             throw new ConflictoException("Ya existe una etiqueta con ese nombre");
         }
 
