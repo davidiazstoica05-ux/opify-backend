@@ -8,9 +8,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/favoritos")
@@ -25,5 +24,21 @@ public class FavoritoController {
     public PageResponse<FavoritoResponse> findMios(
             @PageableDefault(size = 10, sort = "fechaAnadido", direction = Sort.Direction.DESC) Pageable pageable) {
         return favoritoService.findMios(pageable);
+    }
+
+    /** PUT /favoritos/{testId}: marcar (idempotente) */
+    @PutMapping("/{testId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasRole('USER')")
+    public void marcar(@PathVariable Long testId) {
+        favoritoService.marcar(testId);
+    }
+
+    /** DELETE /favoritos/{testId}: desmarcar (idempotente) */
+    @DeleteMapping("/{testId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasRole('USER')")
+    public void desmarcar(@PathVariable Long testId) {
+        favoritoService.desmarcar(testId);
     }
 }
