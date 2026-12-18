@@ -43,9 +43,78 @@ public class UsuarioService {
         return UsuarioResponse.of(buscar(id));
     }
 
+        /**
+     * A16 (crear). La contraseña es obligatoria al crear y se guarda cifrada.
+     * @throws ConflictoException (409) si el username o el email ya existen
+     */
+    @Transactional
+    public UsuarioResponse crear(UsuarioRequest request) {
+        if (request.password() == null || request.password().isBlank()) {
+            throw new PeticionIncorrectaException("La contraseña es obligatoria al crear un usuario");
+        }
+        String username = request.username().strip();
+        String email = request.email().strip();
+        if (usuarioRepository.existsByUsername(username)) {
+            throw new ConflictoException("Ya existe un usuario con ese nombre de usuario");
+        }
+        if (usuarioRepository.existsByEmail(email)) {
+            throw new ConflictoException("Ya existe un usuario con ese email");
+        }
+
+        Usuario usuario = Usuario.builder()
+                .nombre(request.nombre().strip())
+                .apellidos(limpiar(request.apellidos()))
+                .username(username)
+                .email(email)
+                .password(passwordEncoder.encode(request.password()))
+                .rol(request.rol())
+                .activo(request.activo())
+                .build();
+        return UsuarioResponse.of(usuarioRepository.save(usuario));
+    }
+
+    /**
+     * A16 (editar). Sin password (null o vacía) no se cambia.
+     * Un admin no puede quitarse a sí mismo el rol ADMIN ni desactivarse: se quedaría fuera.
+     */
+    @Transactional
+    public UsuarioResponse actualizar(Long id, UsuarioRequest request) {
+        Usuario usuario = buscar(id);
+        boolean esUnoMismo = usuario.getId().equals(usuarioActual.get().getId());
+        if (esUnoMismo && (request.rol() != Rol.ADMIN || !request.activo())) {
+            throw new ConflictoException("No puedes quitarte el rol de administrador ni desactivar tu propia cuenta");
+        }
+
+        String username = request.username().strip();
+        String email = request.email().strip();
+        if (usuarioRepository.existsByUsernameAndIdNot(username, id)) {
+            throw new ConflictoException("Ya existe un usuario con ese nombre de usuario");
+        }
+        if (usuarioRepository.existsByEmailAndIdNot(email, id)) {
+            throw new ConflictoException("Ya existe un usuario con ese email");
+        }
+
+        usuario.setNombre(request.nombre().strip());
+        usuario.setApellidos(limpiar(request.apellidos()));
+        usuario.setUsername(username);
+        usuario.setEmail(email);
+        usuario.setRol(request.rol());
+        usuario.setActivo(request.activo());
+        if (request.password() != null && !request.password().isBlank()) {
+            usuario.setPassword(passwordEncoder.encode(request.password()));
+        }
+        // Entidad gestionada: los cambios se guardan solos al terminar la transacción
+        return UsuarioResponse.of(usuario);
+    }
+
     private Usuario buscar(Long id) {
         return usuarioRepository.findById(id)
                 .orElseThrow(() -> new EntidadNoEncontradaException("usuario", id));
+    }
+
+    /** "  " o null -> null; si no, sin espacios al principio ni al final. */
+    private String limpiar(String texto) {
+        return texto == null || texto.isBlank() ? null : texto.strip();
     }
 
 }

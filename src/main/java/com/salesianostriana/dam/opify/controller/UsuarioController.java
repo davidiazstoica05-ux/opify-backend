@@ -37,4 +37,17 @@ public class UsuarioController {
     public UsuarioResponse findById(@PathVariable Long id) {
         return usuarioService.findById(id);
     }
+
+        @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('ADMIN')")
+    public UsuarioResponse crear(@Valid @RequestBody UsuarioRequest request) {
+        return usuarioService.crear(request);
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public UsuarioResponse actualizar(@PathVariable Long id, @Valid @RequestBody UsuarioRequest request) {
+        return usuarioService.actualizar(id, request);
+    }
 }

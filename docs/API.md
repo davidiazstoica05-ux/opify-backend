@@ -175,8 +175,8 @@ así que no se pueden usar para registrar otra cuenta. El front debe cerrar la s
 |---|---|---|---|---|---|---|
 | ✅ | GET | `/usuarios?q=&rol=` | ADMIN | – | `PageResponse<UsuarioResponse>`; `q` busca en username, nombre, apellidos y email sin distinguir mayúsculas ni tildes; `rol` = USER o ADMIN | A14 |`PageResponse<UsuarioResponse>` | A14 |
 | ✅ | GET | `/usuarios/{id}` | ADMIN | – | `UsuarioResponse` (404 si no existe) | A15 |`UsuarioResponse` | A15 |
-| ⬜ | POST | `/usuarios` | ADMIN | `UsuarioRequest` | 201 `UsuarioResponse` | A16 |
-| ⬜ | PUT | `/usuarios/{id}` | ADMIN | `UsuarioRequest` | `UsuarioResponse` | A16 |
+| ✅ | POST | `/usuarios` | ADMIN | `UsuarioRequest` | 201 `UsuarioResponse` (400 sin contraseña; 409 si el username o el email ya existen) | A16 |
+| ✅ | PUT | `/usuarios/{id}` | ADMIN | `UsuarioRequest` | `UsuarioResponse` (password vacía = no se cambia; 409 por duplicados o si el admin se quita su rol o se desactiva) | A16 |
 | ⬜ | DELETE | `/usuarios/{id}` | ADMIN | – | 204 | A17 |
 
 ## Reglas de negocio que hay que decidir al implementar
