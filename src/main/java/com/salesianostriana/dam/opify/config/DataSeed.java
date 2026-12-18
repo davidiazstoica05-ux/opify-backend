@@ -174,9 +174,12 @@ public class DataSeed implements ApplicationRunner {
         realizacionRepository.save(r);
 
         // ---------- HU-08 (Javi): historial largo de "user" para probar las estadísticas ----------
-        // 14 realizaciones finalizadas alternando t1 y t2, de hace 28 a hace 2 días, con la nota subiendo.
-        // Con la de ayer de arriba "user" tiene 15: así el filtro 10 / 20 / 50 da resultados distintos.
+        // 14 realizaciones finalizadas alternando t1 y t2, de hace 28 a hace 2 días, con la nota subiendo,
+        // y 3 más de hace 38 a 58 días (el "mes anterior" para el «+X vs. mes anterior» de U8).
         // Sin respuestas guardadas: sirven para las gráficas, no para la corrección (U5).
+        realizacionFinalizada(user, t1, 58, 3.0, 1, 2, 1);
+        realizacionFinalizada(user, t2, 48, 3.5, 1, 2, 1);
+        realizacionFinalizada(user, t1, 38, 4.0, 2, 1, 1);
         realizacionFinalizada(user, t1, 28, 2.5, 1, 2, 1);
         realizacionFinalizada(user, t2, 26, 3.0, 1, 2, 1);
         realizacionFinalizada(user, t1, 24, 3.5, 2, 2, 0);
@@ -213,7 +216,7 @@ public class DataSeed implements ApplicationRunner {
         return etiquetaRepository.save(Etiqueta.builder().nombre(nombre).color(color).build());
     }
 
-     /**
+        /**
      * HU-08 (Javi): realización finalizada de ejemplo, sin respuestas, hace "diasAtras" días.
      * Los tests de ejemplo tienen 4 preguntas, así que aciertos + fallos + enBlanco suman 4.
      */
