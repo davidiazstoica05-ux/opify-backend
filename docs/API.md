@@ -139,6 +139,8 @@ así que no se pueden usar para registrar otra cuenta. El front debe cerrar la s
 | ✅ | PUT | `/favoritos/{testId}` | USER | – | 204 (idempotente; 404 si el test no existe o no está publicado) | U2, U3 |
 | ✅ | DELETE | `/favoritos/{testId}` | USER | – | 204 (idempotente) | U2, U3, U11 |
 
+`TestResumenResponse` y `TestDetalleResponse` llevan `favorito` (boolean): si el usuario actual tiene el test en favoritos. En `/favoritos` siempre es `true`.
+
 ## Estadísticas y panel
 
 | Estado | Método | Ruta | Rol | Body | Respuesta | Pantalla |

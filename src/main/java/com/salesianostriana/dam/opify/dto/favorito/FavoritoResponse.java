@@ -10,6 +10,6 @@ public record FavoritoResponse(
         LocalDateTime fechaAnadido
 ) {
     public static FavoritoResponse of(Favorito f) {
-        return new FavoritoResponse(TestResumenResponse.of(f.getTest()), f.getFechaAnadido());
+        return new FavoritoResponse(TestResumenResponse.of(f.getTest(), true), f.getFechaAnadido());
     }
 }

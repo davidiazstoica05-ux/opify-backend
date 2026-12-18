@@ -11,6 +11,7 @@ import java.util.List;
 /**
  * Ficha del test (U3, A3). Las preguntas van SIN opciones: para hacerlo
  * se pide la realización, y así nadie ve las correctas desde la ficha.
+ * {@code favorito}: si el usuario actual lo tiene en favoritos (corazón de U3).
  */
 public record TestDetalleResponse(
         Long id,
@@ -24,9 +25,10 @@ public record TestDetalleResponse(
         String creadoPor,
         double puntuacionMaxima,
         List<EtiquetaResponse> etiquetas,
-        List<TestPreguntaResponse> preguntas
+        List<TestPreguntaResponse> preguntas,
+        boolean favorito
 ) {
-    public static TestDetalleResponse of(Test t) {
+    public static TestDetalleResponse of(Test t, boolean favorito) {
         return new TestDetalleResponse(t.getId(), t.getNombre(), t.getDescripcion(),
                 t.getTiempoLimiteMin(), t.getPenalizacionFallo(), t.isPublicado(),
                 t.getFechaCreacion(), t.getFechaActualizacion(),
@@ -35,6 +37,7 @@ public record TestDetalleResponse(
                 t.getEtiquetas().stream()
                         .sorted(Comparator.comparing(e -> e.getNombre()))
                         .map(EtiquetaResponse::of).toList(),
-                t.getPreguntas().stream().map(TestPreguntaResponse::of).toList());
+                t.getPreguntas().stream().map(TestPreguntaResponse::of).toList(),
+                favorito);
     }
 }
