@@ -21,14 +21,18 @@ public class TestController {
 
     private final TestService testService;
 
-    /** GET /tests?q=&etiqueta=&page=0&size=10&sort=nombre,asc (etiqueta = id) */
+    /**
+     * GET /tests?q=&etiqueta=&publicado=&page=0&size=10&sort=nombre,asc
+     * etiqueta = id; publicado (true/false) solo filtra para el ADMIN.
+     */
     @PreAuthorize("isAuthenticated()")
     @GetMapping
     public PageResponse<TestResumenResponse> findAll(
             @RequestParam(required = false) String q,
             @RequestParam(required = false) Long etiqueta,
+            @RequestParam(required = false) Boolean publicado,
             @PageableDefault(size = 10, sort = "fechaCreacion", direction = Sort.Direction.DESC) Pageable pageable) {
-        return testService.findAll(q, etiqueta, pageable);
+        return testService.findAll(q, etiqueta, publicado, pageable);
     }
 
     @GetMapping("/{id}")

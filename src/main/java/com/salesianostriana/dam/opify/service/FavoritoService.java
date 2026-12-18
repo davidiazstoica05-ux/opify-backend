@@ -9,9 +9,12 @@ import com.salesianostriana.dam.opify.model.Usuario;
 import com.salesianostriana.dam.opify.repository.FavoritoRepository;
 import com.salesianostriana.dam.opify.repository.TestRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Map;
 
 /** Favoritos del usuario actual (U11, y el corazón de U2/U3). */
 @Service
@@ -26,7 +29,11 @@ public class FavoritoService {
     @Transactional(readOnly = true)
     public PageResponse<FavoritoResponse> findMios(Pageable pageable) {
         Long usuarioId = usuarioActual.get().getId();
-        return PageResponse.of(favoritoRepository.findByUsuarioId(usuarioId, pageable), FavoritoResponse::of);
+        Page<Favorito> pagina = favoritoRepository.findByUsuarioId(usuarioId, pageable);
+        Map<Long, Long> realizaciones = testRepository.realizacionesPorTest(
+                pagina.map(f -> f.getTest().getId()).getContent());
+        return PageResponse.of(pagina,
+                f -> FavoritoResponse.of(f, realizaciones.getOrDefault(f.getTest().getId(), 0L)));
     }
 
     /**

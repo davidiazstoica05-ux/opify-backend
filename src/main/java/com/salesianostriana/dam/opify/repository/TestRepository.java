@@ -9,7 +9,9 @@ import org.springframework.data.jpa.repository.Query;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 public interface TestRepository extends JpaRepository<Test, Long> {
 
@@ -21,18 +23,28 @@ public interface TestRepository extends JpaRepository<Test, Long> {
      *    ("constitucion" encuentra "Constitución"). translate vale en H2 y PostgreSQL.
      *    Vacío = sin filtro.
      *  - etiquetaId: null = sin filtro. Con exists y no con join, para no repetir tests.
-     *  - soloPublicados: true para USER, false para ADMIN.
+     *  - publicado: null = todos (solo el ADMIN); true = publicados; false = borradores.
      */
     @Query("""
             select t from Test t
-            where (:soloPublicados = false or t.publicado = true)
+            where (:publicado is null or t.publicado = :publicado)
               and (translate(lower(t.nombre), 'áéíóúàèìòùü', 'aeiouaeiouu')
                        like concat('%', translate(lower(:texto), 'áéíóúàèìòùü', 'aeiouaeiouu'), '%')
                    or translate(lower(coalesce(t.descripcion, '')), 'áéíóúàèìòùü', 'aeiouaeiouu')
                        like concat('%', translate(lower(:texto), 'áéíóúàèìòùü', 'aeiouaeiouu'), '%'))
               and (:etiquetaId is null or exists (select e from t.etiquetas e where e.id = :etiquetaId))
             """)
-    Page<Test> buscar(String texto, Long etiquetaId, boolean soloPublicados, Pageable pageable);
+    Page<Test> buscar(String texto, Long etiquetaId, Boolean publicado, Pageable pageable);
+
+    /** [testId, veces que se ha hecho] de esos tests. Los que nunca se han hecho no salen. */
+    @Query("select r.test.id, count(r) from Realizacion r where r.test.id in :testIds group by r.test.id")
+    List<Object[]> contarRealizaciones(Collection<Long> testIds);
+
+    /** Lo mismo como mapa testId -> total, en una sola consulta por página (columna "Realiz." de A2). */
+    default Map<Long, Long> realizacionesPorTest(Collection<Long> testIds) {
+        return contarRealizaciones(testIds).stream()
+                .collect(Collectors.toMap(fila -> (Long) fila[0], fila -> (Long) fila[1]));
+    }
 
     /**
      * Carga de una vez las etiquetas de los tests de una página. Va aparte de la consulta

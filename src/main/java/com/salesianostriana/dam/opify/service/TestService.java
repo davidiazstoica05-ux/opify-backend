@@ -46,16 +46,20 @@ public class TestService {
     private final UsuarioActual usuarioActual;
 
     @Transactional(readOnly = true)
-    public PageResponse<TestResumenResponse> findAll(String q, Long etiquetaId, Pageable pageable) {
+    public PageResponse<TestResumenResponse> findAll(String q, Long etiquetaId, Boolean publicado, Pageable pageable) {
         Usuario usuario = usuarioActual.get();
         String texto = q == null ? "" : q.trim();
-        Page<Test> pagina = testRepository.buscar(texto, etiquetaId, !esAdmin(usuario), pageable);
+        // El filtro de estado es del ADMIN (A2); un USER solo ve los publicados, pida lo que pida
+        Boolean estado = esAdmin(usuario) ? publicado : Boolean.TRUE;
+        Page<Test> pagina = testRepository.buscar(texto, etiquetaId, estado, pageable);
         List<Long> ids = pagina.map(Test::getId).getContent();
         // Inicializa las etiquetas de esas mismas entidades (misma transacción): sin N+1
         testRepository.findConEtiquetasByIdIn(ids);
         // Los favoritos de la página en una consulta, no una por tarjeta
         Set<Long> favoritos = favoritoRepository.findTestIdsFavoritos(usuario.getId(), ids);
-        return PageResponse.of(pagina, t -> TestResumenResponse.of(t, favoritos.contains(t.getId())));
+        Map<Long, Long> realizaciones = testRepository.realizacionesPorTest(ids);
+        return PageResponse.of(pagina, t -> TestResumenResponse.of(t, favoritos.contains(t.getId()),
+                realizaciones.getOrDefault(t.getId(), 0L)));
     }
 
     @Transactional(readOnly = true)
