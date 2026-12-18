@@ -50,14 +50,21 @@ En el resto de peticiones, ponlo en *Authorization → Bearer Token* (el de `adm
 ```bash
 SPRING_PROFILES_ACTIVE=prod \
 DB_URL=jdbc:postgresql://localhost:5432/opify DB_USER=opify DB_PASSWORD=... \
-JWT_SECRET=... ADMIN_PASSWORD=... USER_PASSWORD=... \
+JWT_SECRET=... ADMIN_PASSWORD=... \
 ./mvnw spring-boot:run
 ```
 
-En `prod` la BD es persistente. La primera vez, con la BD vacía, `CargaInicial` crea los usuarios `admin`,
-`user` y `lucia`, etiquetas, preguntas reales del temario y 4 tests (`src/main/resources/carga-inicial.json`);
-si ya hay usuarios, no hace nada. `JWT_SECRET` (Base64, mínimo 256 bits, p. ej. `openssl rand -base64 32`),
-`ADMIN_PASSWORD` y `USER_PASSWORD` son obligatorios: si falta alguno, la app no arranca.
+En `prod` la BD es persistente y **arranca limpia**: la primera vez, `CargaInicial` crea solo el usuario `admin`
+(el registro siempre crea usuarios USER, así que hace falta un administrador inicial). Si ya hay un ADMIN, no
+hace nada. `JWT_SECRET` (Base64, mínimo 256 bits, p. ej. `openssl rand -base64 32`) y `ADMIN_PASSWORD` son
+obligatorios: si falta alguno, la app no arranca.
+
+### Datos de ejemplo (opcionales)
+
+Para enseñar la app con contenido, arranca con `CARGA_DEMO=true` y `USER_PASSWORD` (en Docker, en el `.env`).
+`CargaDemo` añade los usuarios `user` y `lucia`, etiquetas, preguntas reales del temario y 4 tests
+(`src/main/resources/carga-inicial.json`). Solo carga si todavía no hay preguntas, así que no duplica nada.
+Con la demo activada la BD ya no está limpia, y volver a `false` no borra lo cargado.
 
 ## Arrancar con Docker
 
@@ -67,18 +74,19 @@ La app completa (PostgreSQL + back + front con nginx) con un solo comando.
 
 ```
 carpeta/
-├── optify-backend/    (aquí están docker-compose.yml y .env)
+├── opify-backend/     (aquí están docker-compose.yml y .env)
 └── opify-frontend/
 ```
 
-**Arrancar** (desde `optify-backend`):
+**Arrancar** (desde `opify-backend`):
 
 1. Copia `.env.example` como `.env` y rellena los valores. El `.env` no se sube nunca a Git.
 2. `docker compose up --build`
-3. Abre `http://localhost` y entra con `admin` (`ADMIN_PASSWORD`) o con `user` / `lucia` (`USER_PASSWORD`).
+3. Abre `http://localhost` y entra con `admin` (`ADMIN_PASSWORD`). Con `CARGA_DEMO=true`, también con `user` / `lucia`
+   (`USER_PASSWORD`).
 
 **Parar:** `docker compose down` (los datos se conservan en el volumen). `docker compose down -v` los borra
-y la siguiente vez se vuelven a cargar los datos iniciales.
+y la siguiente vez la BD vuelve a arrancar solo con el admin (más la demo, si está activada).
 
 **Cómo encaja:** solo se publica el front. nginx sirve Angular y reenvía `/api/...` al back
 (`/api/tests` → `back:8080/tests`), así que no hace falta CORS. La BD no publica puerto: el back la encuentra
@@ -101,7 +109,7 @@ src/main/java/com/salesianostriana/dam/opify
 ├── controller/   Endpoints REST
 ├── security/     SecurityConfig, JwtService, filtro JWT y errores 401/403
 ├── error/        Excepciones propias y GlobalExceptionHandler (Problem Details)
-└── config/       DataSeed (solo perfil dev) y CargaInicial (solo perfil prod)
+└── config/       DataSeed (dev); CargaInicial y CargaDemo (prod)
 ```
 
 ## Modelo de datos

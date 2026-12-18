@@ -1,5 +1,6 @@
 package com.salesianostriana.dam.opify.repository;
 
+import com.salesianostriana.dam.opify.model.Rol;
 import com.salesianostriana.dam.opify.model.Usuario;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -8,6 +9,9 @@ import java.util.Optional;
 public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
     Optional<Usuario> findByUsername(String username);
+
+    /** El admin más antiguo: lo usan las cargas de "prod" (issue #30). */
+    Optional<Usuario> findFirstByRolOrderByIdAsc(Rol rol);
 
     boolean existsByUsername(String username);
 

@@ -28,9 +28,11 @@ services:
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
-      # Contraseñas de los usuarios que crea CargaInicial la primera vez (admin, user y lucia)
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
-      USER_PASSWORD: ${USER_PASSWORD}
+      # Contraseña del admin que crea CargaInicial la primera vez. Obligatoria: sin ella no arranca
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Falta ADMIN_PASSWORD en el .env}
+      # true = cargar datos de ejemplo (CargaDemo). USER_PASSWORD solo hace falta en ese caso
+      CARGA_DEMO: ${CARGA_DEMO:-false}
+      USER_PASSWORD: ${USER_PASSWORD:-}
     depends_on:
       db:
         condition: service_healthy
