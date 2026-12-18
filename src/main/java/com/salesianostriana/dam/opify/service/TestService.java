@@ -19,11 +19,9 @@ import com.salesianostriana.dam.opify.repository.FavoritoRepository;
 import com.salesianostriana.dam.opify.repository.PreguntaRepository;
 import com.salesianostriana.dam.opify.repository.RealizacionRepository;
 import com.salesianostriana.dam.opify.repository.TestRepository;
-import com.salesianostriana.dam.opify.repository.TestSpecifications;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -50,11 +48,8 @@ public class TestService {
     @Transactional(readOnly = true)
     public PageResponse<TestResumenResponse> findAll(String q, Long etiquetaId, Pageable pageable) {
         Usuario usuario = usuarioActual.get();
-        Specification<Test> filtros = Specification.allOf(
-                TestSpecifications.conTexto(q),
-                TestSpecifications.conEtiqueta(etiquetaId),
-                esAdmin(usuario) ? Specification.unrestricted() : TestSpecifications.publicado());
-        Page<Test> pagina = testRepository.findAll(filtros, pageable);
+        String texto = q == null ? "" : q.trim();
+        Page<Test> pagina = testRepository.buscar(texto, etiquetaId, !esAdmin(usuario), pageable);
         List<Long> ids = pagina.map(Test::getId).getContent();
         // Inicializa las etiquetas de esas mismas entidades (misma transacción): sin N+1
         testRepository.findConEtiquetasByIdIn(ids);
