@@ -2,12 +2,15 @@ package com.salesianostriana.dam.opify.controller;
 
 import com.salesianostriana.dam.opify.dto.common.PageResponse;
 import com.salesianostriana.dam.opify.dto.test.TestDetalleResponse;
+import com.salesianostriana.dam.opify.dto.test.TestRequest;
 import com.salesianostriana.dam.opify.dto.test.TestResumenResponse;
 import com.salesianostriana.dam.opify.service.TestService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,5 +34,20 @@ public class TestController {
     @GetMapping("/{id}")
     public TestDetalleResponse findById(@PathVariable Long id) {
         return testService.findById(id);
+    }
+
+    /** A4: crear un test. 400 si alguna pregunta o etiqueta no existe o hay preguntas repetidas. */
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('ADMIN')")
+    public TestDetalleResponse crear(@Valid @RequestBody TestRequest request) {
+        return testService.crear(request);
+    }
+
+    /** A4: editar. 409 si ya se ha realizado y se cambia algo que afecta a la nota. */
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public TestDetalleResponse actualizar(@PathVariable Long id, @Valid @RequestBody TestRequest request) {
+        return testService.actualizar(id, request);
     }
 }
