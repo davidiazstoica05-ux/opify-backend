@@ -1,13 +1,10 @@
 package com.salesianostriana.dam.opify.repository;
 
-import java.util.List;
-
-import org.springframework.data.domain.Pageable;
+import com.salesianostriana.dam.opify.model.Realizacion;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.repository.Repository;
 
-import com.salesianostriana.dam.opify.model.EstadoRealizacion;
-import com.salesianostriana.dam.opify.model.Realizacion;
+import java.util.List;
 
 /**
  * HU-08: consultas de solo lectura para las estadísticas.
@@ -18,10 +15,11 @@ import com.salesianostriana.dam.opify.model.Realizacion;
 public interface EstadisticasRepository extends Repository<Realizacion, Long> {
 
     /**
-     * Realizaciones de un usuario en un estado concreto. Cuántas y en qué orden lo decide el
-     * Pageable (p. ej. las 10 últimas: PageRequest.of(0, 10, Sort.by(DESC, "fechaInicio"))).
-     * El grafo trae el test de cada realización en la misma consulta.
+     * Todas las realizaciones de un usuario, de cualquier estado. El grafo trae el test de cada
+     * una en la misma consulta; las respuestas no se cargan (son perezosas y aquí no hacen falta).
+     * El filtrado por fechas, estado y etiqueta se hace en el service, porque un usuario tiene
+     * como mucho unos cientos de realizaciones.
      */
     @EntityGraph("Realizacion.resumen")
-    List<Realizacion> findByUsuarioIdAndEstado(Long usuarioId, EstadoRealizacion estado, Pageable pageable);
+    List<Realizacion> findByUsuarioId(Long usuarioId);
 }
