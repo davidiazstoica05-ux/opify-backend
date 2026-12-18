@@ -115,3 +115,50 @@ y se vuelve a crear la plantilla, para no subir secretos.
 **Asistente:** Funciona la cadena completa (navegador, nginx, back y PostgreSQL): el login responde
 "usuario o contraseña incorrectos" porque la BD está vacía. Pendiente: paso 2 (carga inicial de datos)
 y README. Commit de lo que ya funciona.
+
+---
+
+## Continuación: carga inicial de datos (paso 2) y README
+
+**Mario:** Todavia no han mergeado
+
+**Asistente:** Los PRs pendientes (HU-12, HU-08, HU-05 y HU-11) no cambian ninguna entidad, así que la
+carga inicial se puede hacer ya. Propone una clase `CargaInicial` solo en `prod`, idempotente, con las
+contraseñas en variables de entorno y los datos en un JSON aparte.
+
+**Mario:** e json es mas seguro?
+
+**Asistente:** En seguridad son iguales: no hay secretos en ninguno. El JSON es más corto y fácil de
+revisar; Java avisa de los errores al compilar. Con el JSON, la clase valida cada pregunta al cargar y,
+si algo está mal, el back no arranca.
+
+**Mario:** mejor el json, es mas corto
+
+**Asistente:** Comprueba en el BOE los datos dudosos (Estatuto: 109 diputados, capital y sede del TSJA,
+día de Andalucía; Ley 39/2015: artículos 43.2 y 125.2). Crea `config/CargaInicial.java` y
+`carga-inicial.json` (8 etiquetas, 32 preguntas de la Constitución, el Estatuto, la Ley 39/2015 y el EBEP,
+y 4 tests), y añade `ADMIN_PASSWORD` y `USER_PASSWORD` a `docker-compose.yml` y `.env.example`.
+
+**Mario:** Ponlas tu. La de user quiero que sea user1234 y la de admin admin1234
+
+**Asistente:** Las añade al `.env` (no se sube). Son contraseñas débiles: valen para local, no para un servidor real.
+
+**Mario:** donde pongo eso, en la terminal no puedo escribir ahora mismo en la de intellij
+
+**Asistente:** La terminal está ocupada por `docker compose up`: Ctrl+C o abrir otra con el `+`.
+
+**Mario:** ya lo he probado, pruebalo tu tambien
+
+**Asistente:** Prueba en `http://localhost`: login de `admin` y `user` correctos y 401 con contraseña
+mala; 4 tests, 32 preguntas y 8 etiquetas; recargar en `/app/tests` da 200; `user` hace el test de la
+Constitución (nota 4, la esperada) y aparece en su historial.
+
+**Mario:** Ya esta arrancado
+
+**Asistente:** Tras `docker compose down` y `up`, no se duplica nada y la realización sigue en el historial.
+Propone el README: sección "Arrancar con Docker", `CargaInicial` en la estructura y las variables nuevas
+en "Perfil de producción".
+
+**Mario:** hazloSi
+
+**Asistente:** Actualiza el README y da los comandos del commit y los textos de los dos PRs.

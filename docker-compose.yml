@@ -28,6 +28,9 @@ services:
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
+      # Contraseñas de los usuarios que crea CargaInicial la primera vez (admin, user y lucia)
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      USER_PASSWORD: ${USER_PASSWORD}
     depends_on:
       db:
         condition: service_healthy
