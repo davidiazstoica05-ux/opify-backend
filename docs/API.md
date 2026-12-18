@@ -146,6 +146,25 @@ así que no se pueden usar para registrar otra cuenta. El front debe cerrar la s
 | ⬜ | GET | `/estadisticas/mias` | USER | – | `EstadisticasResponse` | U1, U8 |
 | ✅ | GET | `/admin/resumen` | ADMIN | – | `AdminResumenResponse` | A1 |
 
+**Panel de administración (`GET /admin/resumen`, HU-13)**
+
+| Campo | Tipo | Qué es |
+|---|---|---|
+| `totalUsuarios` | number | Todos los usuarios, también los dados de baja |
+| `usuariosNuevosMes` | number | Altas de este mes |
+| `totalTests` | number | Publicados y borradores |
+| `testsPublicados` | number | Borradores = `totalTests - testsPublicados` |
+| `totalPreguntas` | number | Preguntas del banco |
+| `mediaOpciones` | number | Media de opciones por pregunta, 2 decimales (0 si no hay preguntas) |
+| `totalRealizaciones` | number | Histórico completo |
+| `realizacionesMes` | number | Iniciadas este mes, también las `EN_CURSO` |
+| `notaMediaMes` | number \| null | Sobre 10, 2 decimales, solo las `FINALIZADA` iniciadas este mes. `null` si no hay ninguna |
+| `realizacionesPorDia` | `{ fecha, total }[]` | Siempre 14 elementos, del más antiguo a hoy, con 0 en los días sin actividad. `fecha` es `AAAA-MM-DD` |
+| `testsMasRealizados` | `{ testId, nombre, total }[]` | Máximo 4, de este mes, de mayor a menor |
+| `ultimosUsuarios` | `UsuarioResponse[]` | Máximo 3, los más recientes primero |
+
+"Este mes" es el mes natural: desde el día 1 a las 00:00.
+
 ## Usuarios (gestión ADMIN)
 
 | Estado | Método | Ruta | Rol | Body | Respuesta | Pantalla |
