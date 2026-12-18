@@ -80,10 +80,10 @@ así que no se pueden usar para registrar otra cuenta. El front debe cerrar la s
 |---|---|---|---|---|---|---|
 | ✅ | GET | `/tests` | autenticado (USER solo ve publicados) | – | `PageResponse<TestResumenResponse>` | U2, A2 |
 | ✅ | GET | `/tests/{id}` | autenticado | – | `TestDetalleResponse` | U3, A3 |
-| ✅ | GET | `/tests?q=&etiqueta=` | autenticado | – | `PageResponse<TestResumenResponse>`; `q` busca en nombre y descripción, `etiqueta` es su id | U2, A2 |
-| ⬜ | POST | `/tests` | ADMIN | `TestRequest` | 201 `TestDetalleResponse` | A4 |
-| ⬜ | PUT | `/tests/{id}` | ADMIN | `TestRequest` | `TestDetalleResponse` | A4 |
-| ⬜ | DELETE | `/tests/{id}` | ADMIN | – | 204 | A5 |
+| ✅ | GET | `/tests?q=&etiqueta=&publicado=` | autenticado | – | `PageResponse<TestResumenResponse>`; `q` busca en nombre y descripción sin distinguir mayúsculas ni tildes, `etiqueta` es su id, `publicado` (true/false) solo filtra para el ADMIN | U2, A2 |
+| ✅ | POST | `/tests` | ADMIN | `TestRequest` | 201 `TestDetalleResponse` (400 si una pregunta o etiqueta no existe o hay preguntas repetidas) | A4 |
+| ✅ | PUT | `/tests/{id}` | ADMIN | `TestRequest` | `TestDetalleResponse` (mismos 400; 409 si ya se ha realizado y cambian preguntas, puntuaciones, penalización o tiempo) | A4 |
+| ✅ | DELETE | `/tests/{id}` | ADMIN | – | 204 (409 si ya se ha realizado: para ocultarlo, despublicarlo; si no, se borran también sus favoritos) | A5 |
 
 ## Preguntas (banco)
 
@@ -135,9 +135,13 @@ así que no se pueden usar para registrar otra cuenta. El front debe cerrar la s
 
 | Estado | Método | Ruta | Rol | Body | Respuesta | Pantalla |
 |---|---|---|---|---|---|---|
-| ⬜ | GET | `/favoritos` | USER | – | `PageResponse<FavoritoResponse>` | U11 |
-| ⬜ | PUT | `/favoritos/{testId}` | USER | – | 204 (idempotente) | U2, U3 |
-| ⬜ | DELETE | `/favoritos/{testId}` | USER | – | 204 | U2, U3, U11 |
+| ✅ | GET | `/favoritos` | USER | – | `PageResponse<FavoritoResponse>` | U11 |
+| ✅ | PUT | `/favoritos/{testId}` | USER | – | 204 (idempotente; 404 si el test no existe o no está publicado) | U2, U3 |
+| ✅ | DELETE | `/favoritos/{testId}` | USER | – | 204 (idempotente) | U2, U3, U11 |
+
+`TestResumenResponse` lleva también `fechaActualizacion` y `numRealizaciones` (veces que se ha hecho; columnas de A2).
+
+`TestResumenResponse` y `TestDetalleResponse` llevan `favorito` (boolean): si el usuario actual tiene el test en favoritos. En `/favoritos` siempre es `true`.
 
 ## Estadísticas y panel
 
@@ -145,6 +149,25 @@ así que no se pueden usar para registrar otra cuenta. El front debe cerrar la s
 |---|---|---|---|---|---|---|
 | ⬜ | GET | `/estadisticas/mias` | USER | – | `EstadisticasResponse` | U1, U8 |
 | ✅ | GET | `/admin/resumen` | ADMIN | – | `AdminResumenResponse` | A1 |
+
+**Panel de administración (`GET /admin/resumen`, HU-13)**
+
+| Campo | Tipo | Qué es |
+|---|---|---|
+| `totalUsuarios` | number | Todos los usuarios, también los dados de baja |
+| `usuariosNuevosMes` | number | Altas de este mes |
+| `totalTests` | number | Publicados y borradores |
+| `testsPublicados` | number | Borradores = `totalTests - testsPublicados` |
+| `totalPreguntas` | number | Preguntas del banco |
+| `mediaOpciones` | number | Media de opciones por pregunta, 2 decimales (0 si no hay preguntas) |
+| `totalRealizaciones` | number | Histórico completo |
+| `realizacionesMes` | number | Iniciadas este mes, también las `EN_CURSO` |
+| `notaMediaMes` | number \| null | Sobre 10, 2 decimales, solo las `FINALIZADA` iniciadas este mes. `null` si no hay ninguna |
+| `realizacionesPorDia` | `{ fecha, total }[]` | Siempre 14 elementos, del más antiguo a hoy, con 0 en los días sin actividad. `fecha` es `AAAA-MM-DD` |
+| `testsMasRealizados` | `{ testId, nombre, total }[]` | Máximo 4, de este mes, de mayor a menor |
+| `ultimosUsuarios` | `UsuarioResponse[]` | Máximo 3, los más recientes primero |
+
+"Este mes" es el mes natural: desde el día 1 a las 00:00.
 
 ## Usuarios (gestión ADMIN)
 
