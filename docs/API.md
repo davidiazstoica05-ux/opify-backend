@@ -59,8 +59,20 @@ Usuarios de prueba (perfil `dev`): `user` / `user1234` y `lucia` / `lucia1234` (
 | ✅ | POST | `/auth/login` | público | `LoginRequest` | `LoginResponse` | Login |
 | ✅ | GET | `/auth/me` | autenticado | – | `UsuarioResponse` | U9 |
 | ✅ | PUT | `/auth/password` | autenticado | `ChangePasswordRequest` | 204 | U9 |
-| ⬜ | PUT | `/auth/me` | autenticado | `UpdatePerfilRequest` | `UsuarioResponse` | U9 |
-| ⬜ | DELETE | `/auth/me` | USER | – | 204 (baja de la cuenta) | U10 |
+| ✅ | PUT | `/auth/me` | autenticado | `UpdatePerfilRequest` | `UsuarioResponse` | U9 |
+| ✅ | DELETE | `/auth/me` | USER | – | 204 (baja de la cuenta) | U10 |
+
+**Editar mi perfil (`PUT /auth/me`).** Cambia nombre, apellidos y email del usuario del token
+(el username y el rol no se cambian aquí). Sirve para USER y ADMIN.
+
+- `nombre`, `apellidos` y `email` son obligatorios: `null`, ausentes, vacíos o solo espacios dan **400** con `errores`.
+- Se quitan los espacios del principio y del final.
+- **409** si el email ya lo usa otro usuario. Enviar tu propio email no es conflicto.
+
+**Darme de baja (`DELETE /auth/me`).** Solo USER: un ADMIN recibe **403** (`sin-permiso`).
+Es un borrado lógico (`activo = false`): se conservan sus realizaciones, pero desde ese momento
+el login da **401** y los tokens que ya tuviera también. El username y el email siguen ocupados,
+así que no se pueden usar para registrar otra cuenta. El front debe cerrar la sesión tras el 204.
 
 ## Tests
 
@@ -159,6 +171,6 @@ Usuarios de prueba (perfil `dev`): `user` / `user1234` y `lucia` / `lucia1234` (
 - **Borrar una pregunta que está en algún test**: propuesta → 409 (`TestPreguntaRepository.existsByPreguntaId`).
 - **Corrección**: una pregunta es correcta si el conjunto marcado es exactamente el de correctas.
   Fallo = ha marcado opciones pero no exactamente las correctas → resta `puntuacion * penalizacionFallo.factor`. En blanco = 0.
-  Nota = `max(0, obtenida) / máxima * 10`, redondeada a 2 decimales.
+   Nota = `max(0, obtenida) / máxima * 10`, redondeada a 2 decimales.
   Una realización ajena o un test sin publicar dan 404.
-- **Baja de cuenta (U10)**: ¿borrado físico o `activo = false`? Propuesta: `activo = false`.
+- **Baja de cuenta (U10)**: decidido en la HU-03 → `activo = false` (borrado lógico). Ver `DELETE /auth/me`.
