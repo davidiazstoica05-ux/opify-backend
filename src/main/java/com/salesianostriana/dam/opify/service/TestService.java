@@ -103,6 +103,23 @@ public class TestService {
         return TestDetalleResponse.of(test, false);
     }
 
+    /**
+     * A5: borrar. Si alguien lo ha hecho, 409: se perdería su historial y sus notas
+     * (para que deje de verse, basta con despublicarlo). Si no, se borran sus favoritos,
+     * sus preguntas dentro del test y sus etiquetas; las preguntas del banco se quedan.
+     */
+    @Transactional
+    public void eliminar(Long id) {
+        // Se busca primero para que un id inexistente dé 404 y no 409
+        Test test = testRepository.findById(id)
+                .orElseThrow(() -> new EntidadNoEncontradaException("test", id));
+        if (realizacionRepository.existsByTestId(id)) {
+            throw new ConflictoException("No se puede borrar un test que ya se ha realizado: despublícalo");
+        }
+        favoritoRepository.deleteByTestId(id);
+        testRepository.delete(test);
+    }
+
     /** Vuelca el request en la entidad, validando lo que no pueden comprobar las anotaciones. */
     private void aplicar(Test test, TestRequest request) {
         test.setNombre(request.nombre().trim());

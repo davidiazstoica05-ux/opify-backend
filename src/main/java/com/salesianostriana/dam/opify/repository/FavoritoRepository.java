@@ -20,6 +20,9 @@ public interface FavoritoRepository extends JpaRepository<Favorito, Long> {
 
     boolean existsByUsuarioIdAndTestId(Long usuarioId, Long testId);
 
+    /** Al borrar un test, sus favoritos sobran (no son historial). */
+    void deleteByTestId(Long testId);
+
     /** De esos tests, los que el usuario tiene en favoritos (una sola consulta por página). */
     @Query("select f.test.id from Favorito f where f.usuario.id = :usuarioId and f.test.id in :testIds")
     Set<Long> findTestIdsFavoritos(Long usuarioId, Collection<Long> testIds);

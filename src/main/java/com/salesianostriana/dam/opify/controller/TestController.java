@@ -50,4 +50,12 @@ public class TestController {
     public TestDetalleResponse actualizar(@PathVariable Long id, @Valid @RequestBody TestRequest request) {
         return testService.actualizar(id, request);
     }
+
+    /** A5: borrar. 409 si ya se ha realizado alguna vez. */
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasRole('ADMIN')")
+    public void eliminar(@PathVariable Long id) {
+        testService.eliminar(id);
+    }
 }

@@ -83,7 +83,7 @@ así que no se pueden usar para registrar otra cuenta. El front debe cerrar la s
 | ✅ | GET | `/tests?q=&etiqueta=` | autenticado | – | `PageResponse<TestResumenResponse>`; `q` busca en nombre y descripción, `etiqueta` es su id | U2, A2 |
 | ✅ | POST | `/tests` | ADMIN | `TestRequest` | 201 `TestDetalleResponse` (400 si una pregunta o etiqueta no existe o hay preguntas repetidas) | A4 |
 | ✅ | PUT | `/tests/{id}` | ADMIN | `TestRequest` | `TestDetalleResponse` (mismos 400; 409 si ya se ha realizado y cambian preguntas, puntuaciones, penalización o tiempo) | A4 |
-| ⬜ | DELETE | `/tests/{id}` | ADMIN | – | 204 | A5 |
+| ✅ | DELETE | `/tests/{id}` | ADMIN | – | 204 (409 si ya se ha realizado: para ocultarlo, despublicarlo; si no, se borran también sus favoritos) | A5 |
 
 ## Preguntas (banco)
 
