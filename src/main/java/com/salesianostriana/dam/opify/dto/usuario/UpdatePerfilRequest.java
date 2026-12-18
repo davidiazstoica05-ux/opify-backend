@@ -7,6 +7,6 @@ import jakarta.validation.constraints.Size;
 /** El USER edita su propio perfil (U9). El username y el rol no se cambian aquí. */
 public record UpdatePerfilRequest(
         @NotBlank @Size(max = 60) String nombre,
-        @Size(max = 100) String apellidos,
+        @NotBlank @Size(max = 100) String apellidos,
         @NotBlank @Email String email
 ) {}

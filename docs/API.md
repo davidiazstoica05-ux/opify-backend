@@ -59,19 +59,31 @@ Usuarios de prueba (perfil `dev`): `user` / `user1234` y `lucia` / `lucia1234` (
 | ✅ | POST | `/auth/login` | público | `LoginRequest` | `LoginResponse` | Login |
 | ✅ | GET | `/auth/me` | autenticado | – | `UsuarioResponse` | U9 |
 | ✅ | PUT | `/auth/password` | autenticado | `ChangePasswordRequest` | 204 | U9 |
-| ⬜ | PUT | `/auth/me` | autenticado | `UpdatePerfilRequest` | `UsuarioResponse` | U9 |
-| ⬜ | DELETE | `/auth/me` | USER | – | 204 (baja de la cuenta) | U10 |
+| ✅ | PUT | `/auth/me` | autenticado | `UpdatePerfilRequest` | `UsuarioResponse` | U9 |
+| ✅ | DELETE | `/auth/me` | USER | – | 204 (baja de la cuenta) | U10 |
+
+**Editar mi perfil (`PUT /auth/me`).** Cambia nombre, apellidos y email del usuario del token
+(el username y el rol no se cambian aquí). Sirve para USER y ADMIN.
+
+- `nombre`, `apellidos` y `email` son obligatorios: `null`, ausentes, vacíos o solo espacios dan **400** con `errores`.
+- Se quitan los espacios del principio y del final.
+- **409** si el email ya lo usa otro usuario. Enviar tu propio email no es conflicto.
+
+**Darme de baja (`DELETE /auth/me`).** Solo USER: un ADMIN recibe **403** (`sin-permiso`).
+Es un borrado lógico (`activo = false`): se conservan sus realizaciones, pero desde ese momento
+el login da **401** y los tokens que ya tuviera también. El username y el email siguen ocupados,
+así que no se pueden usar para registrar otra cuenta. El front debe cerrar la sesión tras el 204.
 
 ## Tests
 
 | Estado | Método | Ruta | Rol | Body | Respuesta | Pantalla |
 |---|---|---|---|---|---|---|
-| ✅ | GET | `/tests` | autenticado (USER solo ve publicados; hoy devuelve todos) | – | `PageResponse<TestResumenResponse>` | U2, A2 |
+| ✅ | GET | `/tests` | autenticado (USER solo ve publicados) | – | `PageResponse<TestResumenResponse>` | U2, A2 |
 | ✅ | GET | `/tests/{id}` | autenticado | – | `TestDetalleResponse` | U3, A3 |
-| ⬜ | GET | `/tests?q=&etiqueta=` | autenticado | – | filtros por texto y etiqueta | U2, A2 |
-| ⬜ | POST | `/tests` | ADMIN | `TestRequest` | 201 `TestDetalleResponse` | A4 |
-| ⬜ | PUT | `/tests/{id}` | ADMIN | `TestRequest` | `TestDetalleResponse` | A4 |
-| ⬜ | DELETE | `/tests/{id}` | ADMIN | – | 204 | A5 |
+| ✅ | GET | `/tests?q=&etiqueta=&publicado=` | autenticado | – | `PageResponse<TestResumenResponse>`; `q` busca en nombre y descripción sin distinguir mayúsculas ni tildes, `etiqueta` es su id, `publicado` (true/false) solo filtra para el ADMIN | U2, A2 |
+| ✅ | POST | `/tests` | ADMIN | `TestRequest` | 201 `TestDetalleResponse` (400 si una pregunta o etiqueta no existe o hay preguntas repetidas) | A4 |
+| ✅ | PUT | `/tests/{id}` | ADMIN | `TestRequest` | `TestDetalleResponse` (mismos 400; 409 si ya se ha realizado y cambian preguntas, puntuaciones, penalización o tiempo) | A4 |
+| ✅ | DELETE | `/tests/{id}` | ADMIN | – | 204 (409 si ya se ha realizado: para ocultarlo, despublicarlo; si no, se borran también sus favoritos) | A5 |
 
 ## Preguntas (banco)
 
@@ -101,8 +113,21 @@ Usuarios de prueba (perfil `dev`): `user` / `user1234` y `lucia` / `lucia1234` (
 |---|---|---|---|---|---|---|
 | ⬜ | POST | `/tests/{id}/realizaciones` | USER | – | 201 `RealizacionEnCursoResponse` | U4 |
 | ⬜ | POST | `/realizaciones/{id}/finalizar` | USER (dueño) | `FinalizarRealizacionRequest` | `RealizacionDetalleResponse` | U4 → U5 |
-| ⬜ | GET | `/realizaciones/mias` | USER | – | `PageResponse<RealizacionResumenResponse>` | U6 |
+| ✅ | GET | `/realizaciones/mias` | USER | – | `PageResponse<RealizacionResumenResponse>` | U6 |
 | ⬜ | GET | `/realizaciones/{id}` | dueño o ADMIN | – | `RealizacionDetalleResponse` | U5 |
+| ✅ | DELETE | `/realizaciones/{id}` | dueño o ADMIN | – | 204 | U7, A13 |
+| ✅ | GET | `/admin/realizaciones` | ADMIN | – | `PageResponse<RealizacionResumenResponse>` | A12 |
+
+**Detalles del historial (HU-07)**
+
+- `GET /realizaciones/mias`: paginado, más recientes primero por defecto (`sort=fechaInicio,desc`). Incluye las que están `EN_CURSO`.
+- `GET /admin/realizaciones`: parámetros opcionales `usuarioId` y `testId` (se pueden combinar) además de `page`, `size` y `sort`.
+- `DELETE /realizaciones/{id}`: 404 si no existe; **403** si es de otro usuario y quien llama no es ADMIN.
+  Borra también sus respuestas. Una realización `EN_CURSO` también se puede borrar.
+| ✅ | POST | `/tests/{id}/realizaciones` | USER | – | 201 `RealizacionEnCursoResponse` | U4 |
+| ✅ | POST | `/realizaciones/{id}/finalizar` | USER (dueño) | `FinalizarRealizacionRequest` | `RealizacionDetalleResponse` | U4 → U5 |
+| ⬜ | GET | `/realizaciones/mias` | USER | – | `PageResponse<RealizacionResumenResponse>` | U6 |
+| ✅ | GET | `/realizaciones/{id}` | dueño o ADMIN | – | `RealizacionDetalleResponse` | U5 |
 | ⬜ | DELETE | `/realizaciones/{id}` | dueño o ADMIN | – | 204 | U7, A13 |
 | ⬜ | GET | `/admin/realizaciones` | ADMIN | – | `PageResponse<RealizacionResumenResponse>` | A12 |
 
@@ -110,9 +135,13 @@ Usuarios de prueba (perfil `dev`): `user` / `user1234` y `lucia` / `lucia1234` (
 
 | Estado | Método | Ruta | Rol | Body | Respuesta | Pantalla |
 |---|---|---|---|---|---|---|
-| ⬜ | GET | `/favoritos` | USER | – | `PageResponse<FavoritoResponse>` | U11 |
-| ⬜ | PUT | `/favoritos/{testId}` | USER | – | 204 (idempotente) | U2, U3 |
-| ⬜ | DELETE | `/favoritos/{testId}` | USER | – | 204 | U2, U3, U11 |
+| ✅ | GET | `/favoritos` | USER | – | `PageResponse<FavoritoResponse>` | U11 |
+| ✅ | PUT | `/favoritos/{testId}` | USER | – | 204 (idempotente; 404 si el test no existe o no está publicado) | U2, U3 |
+| ✅ | DELETE | `/favoritos/{testId}` | USER | – | 204 (idempotente) | U2, U3, U11 |
+
+`TestResumenResponse` lleva también `fechaActualizacion` y `numRealizaciones` (veces que se ha hecho; columnas de A2).
+
+`TestResumenResponse` y `TestDetalleResponse` llevan `favorito` (boolean): si el usuario actual tiene el test en favoritos. En `/favoritos` siempre es `true`.
 
 ## Estadísticas y panel
 
@@ -120,6 +149,25 @@ Usuarios de prueba (perfil `dev`): `user` / `user1234` y `lucia` / `lucia1234` (
 |---|---|---|---|---|---|---|
 | ⬜ | GET | `/estadisticas/mias` | USER | – | `EstadisticasResponse` | U1, U8 |
 | ✅ | GET | `/admin/resumen` | ADMIN | – | `AdminResumenResponse` | A1 |
+
+**Panel de administración (`GET /admin/resumen`, HU-13)**
+
+| Campo | Tipo | Qué es |
+|---|---|---|
+| `totalUsuarios` | number | Todos los usuarios, también los dados de baja |
+| `usuariosNuevosMes` | number | Altas de este mes |
+| `totalTests` | number | Publicados y borradores |
+| `testsPublicados` | number | Borradores = `totalTests - testsPublicados` |
+| `totalPreguntas` | number | Preguntas del banco |
+| `mediaOpciones` | number | Media de opciones por pregunta, 2 decimales (0 si no hay preguntas) |
+| `totalRealizaciones` | number | Histórico completo |
+| `realizacionesMes` | number | Iniciadas este mes, también las `EN_CURSO` |
+| `notaMediaMes` | number \| null | Sobre 10, 2 decimales, solo las `FINALIZADA` iniciadas este mes. `null` si no hay ninguna |
+| `realizacionesPorDia` | `{ fecha, total }[]` | Siempre 14 elementos, del más antiguo a hoy, con 0 en los días sin actividad. `fecha` es `AAAA-MM-DD` |
+| `testsMasRealizados` | `{ testId, nombre, total }[]` | Máximo 4, de este mes, de mayor a menor |
+| `ultimosUsuarios` | `UsuarioResponse[]` | Máximo 3, los más recientes primero |
+
+"Este mes" es el mes natural: desde el día 1 a las 00:00.
 
 ## Usuarios (gestión ADMIN)
 
@@ -138,5 +186,6 @@ Usuarios de prueba (perfil `dev`): `user` / `user1234` y `lucia` / `lucia1234` (
 - **Etiquetas**: el nombre es único sin distinguir mayúsculas. Una etiqueta que está en algún test no se puede borrar (409).
 - **Corrección**: una pregunta es correcta si el conjunto marcado es exactamente el de correctas.
   Fallo = ha marcado opciones pero no exactamente las correctas → resta `puntuacion * penalizacionFallo.factor`. En blanco = 0.
-  Nota = `max(0, obtenida) / máxima * 10`, redondeada a 2 decimales.
-- **Baja de cuenta (U10)**: ¿borrado físico o `activo = false`? Propuesta: `activo = false`.
+   Nota = `max(0, obtenida) / máxima * 10`, redondeada a 2 decimales.
+  Una realización ajena o un test sin publicar dan 404.
+- **Baja de cuenta (U10)**: decidido en la HU-03 → `activo = false` (borrado lógico). Ver `DELETE /auth/me`.
