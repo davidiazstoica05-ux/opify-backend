@@ -177,7 +177,7 @@ así que no se pueden usar para registrar otra cuenta. El front debe cerrar la s
 | ✅ | GET | `/usuarios/{id}` | ADMIN | – | `UsuarioResponse` (404 si no existe) | A15 |`UsuarioResponse` | A15 |
 | ✅ | POST | `/usuarios` | ADMIN | `UsuarioRequest` | 201 `UsuarioResponse` (400 sin contraseña; 409 si el username o el email ya existen) | A16 |
 | ✅ | PUT | `/usuarios/{id}` | ADMIN | `UsuarioRequest` | `UsuarioResponse` (password vacía = no se cambia; 409 por duplicados o si el admin se quita su rol o se desactiva) | A16 |
-| ⬜ | DELETE | `/usuarios/{id}` | ADMIN | – | 204 | A17 |
+| ✅ | DELETE | `/usuarios/{id}` | ADMIN | – | 204 (409 si es uno mismo o si tiene realizaciones: entonces, desactivarlo con el PUT) | A17 |
 
 ## Reglas de negocio que hay que decidir al implementar
 
@@ -188,3 +188,4 @@ así que no se pueden usar para registrar otra cuenta. El front debe cerrar la s
    Nota = `max(0, obtenida) / máxima * 10`, redondeada a 2 decimales.
   Una realización ajena o un test sin publicar dan 404.
 - **Baja de cuenta (U10)**: decidido en la HU-03 → `activo = false` (borrado lógico). Ver `DELETE /auth/me`.
+- **Borrar un usuario (A17)**: decidido en la HU-09 → 409 si es uno mismo o si tiene realizaciones (para quitarle el acceso, `activo = false`); si no, se borran sus favoritos y sus tests se quedan sin autor.

@@ -50,4 +50,11 @@ public class UsuarioController {
     public UsuarioResponse actualizar(@PathVariable Long id, @Valid @RequestBody UsuarioRequest request) {
         return usuarioService.actualizar(id, request);
     }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasRole('ADMIN')")
+    public void eliminar(@PathVariable Long id) {
+        usuarioService.eliminar(id);
+    }
 }

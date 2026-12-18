@@ -60,4 +60,6 @@ public interface RealizacionRepository extends JpaRepository<Realizacion, Long> 
     List<TestMasRealizado> testsMasRealizadosDesde(LocalDateTime desde, Pageable pageable);
 
     boolean existsByTestId(Long testId);
+
+    boolean existsByUsuarioId(Long usuarioId);
 }

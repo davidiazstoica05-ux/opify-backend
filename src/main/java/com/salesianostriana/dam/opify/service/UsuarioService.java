@@ -107,6 +107,27 @@ public class UsuarioService {
         return UsuarioResponse.of(usuario);
     }
 
+    /**
+     * A17. Reglas:
+     *  - Un admin no puede borrarse a sí mismo (409).
+     *  - Si tiene realizaciones, 409: se perderían su historial y las estadísticas.
+     *    Para quitarle el acceso, desactivarlo (activo = false) con el PUT.
+     *  - Si no, se borran sus favoritos y los tests que creó se quedan sin autor.
+     */
+    @Transactional
+    public void eliminar(Long id) {
+        Usuario usuario = buscar(id);
+        if (usuario.getId().equals(usuarioActual.get().getId())) {
+            throw new ConflictoException("Un administrador no puede borrarse a sí mismo");
+        }
+        if (realizacionRepository.existsByUsuarioId(id)) {
+            throw new ConflictoException("El usuario tiene realizaciones: desactívalo en vez de borrarlo");
+        }
+        favoritoRepository.deleteByUsuarioId(id);
+        testRepository.quitarAutor(id);
+        usuarioRepository.delete(usuario);
+    }
+
     private Usuario buscar(Long id) {
         return usuarioRepository.findById(id)
                 .orElseThrow(() -> new EntidadNoEncontradaException("usuario", id));
