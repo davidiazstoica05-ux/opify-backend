@@ -20,6 +20,9 @@ public interface FavoritoRepository extends JpaRepository<Favorito, Long> {
 
     boolean existsByUsuarioIdAndTestId(Long usuarioId, Long testId);
 
+    /** Al borrar un usuario, sus favoritos sobran. */
+    void deleteByUsuarioId(Long usuarioId);
+
     /** Al borrar un test, sus favoritos sobran (no son historial). */
     void deleteByTestId(Long testId);
 
