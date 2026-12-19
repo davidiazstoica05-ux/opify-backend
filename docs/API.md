@@ -103,9 +103,9 @@ así que no se pueden usar para registrar otra cuenta. El front debe cerrar la s
 | Estado | Método | Ruta | Rol | Body | Respuesta | Pantalla |
 |---|---|---|---|---|---|---|
 | ✅ | GET | `/etiquetas` | autenticado | – | `EtiquetaResponse[]` | A10, filtros |
-| ⬜ | POST | `/etiquetas` | ADMIN | `EtiquetaRequest` | 201 `EtiquetaResponse` | A10 |
-| ⬜ | PUT | `/etiquetas/{id}` | ADMIN | `EtiquetaRequest` | `EtiquetaResponse` | A10 |
-| ⬜ | DELETE | `/etiquetas/{id}` | ADMIN | – | 204 | A11 |
+| ✅ | POST | `/etiquetas` | ADMIN | `EtiquetaRequest` | 201 `EtiquetaResponse` (409 si el nombre ya existe) | A10 |
+| ✅ | PUT | `/etiquetas/{id}` | ADMIN | `EtiquetaRequest` | `EtiquetaResponse` (409 si otra etiqueta ya tiene ese nombre) | A10 |
+| ✅ | DELETE | `/etiquetas/{id}` | ADMIN | – | 204 (409 si está en algún test) | A11 |
 
 ## Realizaciones
 
@@ -183,6 +183,7 @@ así que no se pueden usar para registrar otra cuenta. El front debe cerrar la s
 
 - **Borrar un test con realizaciones**: ¿se impide (409) o se borran en cascada? Hoy la FK lo impide.
 - **Borrar una pregunta que está en algún test**: propuesta → 409 (`TestPreguntaRepository.existsByPreguntaId`).
+- **Etiquetas**: el nombre es único sin distinguir mayúsculas. Una etiqueta que está en algún test no se puede borrar (409).
 - **Corrección**: una pregunta es correcta si el conjunto marcado es exactamente el de correctas.
   Fallo = ha marcado opciones pero no exactamente las correctas → resta `puntuacion * penalizacionFallo.factor`. En blanco = 0.
    Nota = `max(0, obtenida) / máxima * 10`, redondeada a 2 decimales.
