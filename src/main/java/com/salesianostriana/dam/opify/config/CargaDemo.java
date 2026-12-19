@@ -81,8 +81,8 @@ public class CargaDemo implements ApplicationRunner {
 
         Usuario admin = usuarioRepository.findFirstByRolOrderByIdAsc(Rol.ADMIN)
                 .orElseThrow(() -> new IllegalStateException("CargaDemo: no hay ningún administrador"));
-        crearSiNoExiste("Usuario", "user");
-        crearSiNoExiste("Lucía", "lucia");
+        crearSiNoExiste("Usuario", "Demo", "user");
+        crearSiNoExiste("Lucía", "García", "lucia");
 
         Datos datos;
         try (InputStream json = new ClassPathResource("carga-inicial.json").getInputStream()) {
@@ -117,13 +117,14 @@ public class CargaDemo implements ApplicationRunner {
     }
 
     /** Alguien puede haberse registrado ya con ese nombre o ese email: entonces no se toca. */
-    private void crearSiNoExiste(String nombre, String username) {
+    private void crearSiNoExiste(String nombre, String apellidos, String username) {
         String email = username + "@opify.dam";
         if (usuarioRepository.existsByUsername(username) || usuarioRepository.existsByEmail(email)) {
             return;
         }
         usuarioRepository.save(Usuario.builder()
                 .nombre(nombre)
+                .apellidos(apellidos)
                 .username(username)
                 .email(email)
                 .password(passwordEncoder.encode(userPassword))

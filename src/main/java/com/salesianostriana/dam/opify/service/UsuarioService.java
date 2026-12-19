@@ -63,7 +63,7 @@ public class UsuarioService {
 
         Usuario usuario = Usuario.builder()
                 .nombre(request.nombre().strip())
-                .apellidos(limpiar(request.apellidos()))
+                .apellidos(request.apellidos().strip())
                 .username(username)
                 .email(email)
                 .password(passwordEncoder.encode(request.password()))
@@ -95,7 +95,7 @@ public class UsuarioService {
         }
 
         usuario.setNombre(request.nombre().strip());
-        usuario.setApellidos(limpiar(request.apellidos()));
+        usuario.setApellidos(request.apellidos().strip());
         usuario.setUsername(username);
         usuario.setEmail(email);
         usuario.setRol(request.rol());
@@ -131,11 +131,6 @@ public class UsuarioService {
     private Usuario buscar(Long id) {
         return usuarioRepository.findById(id)
                 .orElseThrow(() -> new EntidadNoEncontradaException("usuario", id));
-    }
-
-    /** "  " o null -> null; si no, sin espacios al principio ni al final. */
-    private String limpiar(String texto) {
-        return texto == null || texto.isBlank() ? null : texto.strip();
     }
 
 }

@@ -12,7 +12,7 @@ import jakarta.validation.constraints.Size;
  */
 public record UsuarioRequest(
         @NotBlank @Size(max = 60) String nombre,
-        @Size(max = 100) String apellidos,
+        @NotBlank @Size(max = 100) String apellidos,
         @NotBlank @Size(min = 3, max = 30) String username,
         @NotBlank @Email String email,
         @Size(min = 8, max = 64) String password,

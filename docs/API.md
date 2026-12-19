@@ -45,6 +45,9 @@ el rol de la base de datos, y un usuario desactivado deja de tener acceso al mom
 Cambiar la contraseña (`PUT /auth/password`) da **400** si la actual es incorrecta o la nueva no es
 válida. No invalida los tokens ya emitidos: siguen valiendo hasta que caducan.
 
+`apellidos` es obligatorio en el registro y en el alta y edición de usuarios (`RegisterRequest` y
+`UsuarioRequest`).
+
 Errores del registro: **400** (validación, contraseñas distintas o de más de 72 bytes) y
 **409** (username o email repetidos).
 

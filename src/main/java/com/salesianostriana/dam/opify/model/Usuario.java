@@ -31,6 +31,7 @@ public class Usuario extends BaseEntity implements UserDetails {
     @Column(nullable = false)
     private String nombre;
 
+    @Column(nullable = false)
     private String apellidos;
 
     @Column(nullable = false, unique = true)

@@ -49,6 +49,7 @@ public class CargaInicial implements ApplicationRunner {
 
         usuarioRepository.save(Usuario.builder()
                 .nombre("Administrador")
+                .apellidos("Opify")
                 .username("admin")
                 .email("admin@opify.dam")
                 .password(passwordEncoder.encode(adminPassword))

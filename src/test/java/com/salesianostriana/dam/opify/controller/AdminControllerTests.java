@@ -161,7 +161,7 @@ class AdminControllerTests {
     void elUsuarioRecienCreadoSaleElPrimeroYSinPassword() throws Exception {
         int antes = JsonPath.<Integer>read(cuerpoResumen(), "$.usuariosNuevosMes");
         usuarioRepository.save(Usuario.builder()
-                .nombre("Nueva").username("nueva").email("nueva@opify.dam").password("x").build());
+                .nombre("Nueva").apellidos("Usuaria").username("nueva").email("nueva@opify.dam").password("x").build());
 
         resumen()
                 .andExpect(jsonPath("$.usuariosNuevosMes").value(antes + 1))
