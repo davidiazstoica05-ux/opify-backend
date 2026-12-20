@@ -267,6 +267,22 @@
       "penalizacionFallo": "UN_TERCIO",
       "etiquetas": ["Simulacro", "Constitución", "Estatuto de Andalucía", "Procedimiento administrativo", "Empleo público", "Difícil"],
       "preguntas": ["ce-detencion", "ce-tribunal-constitucional", "ce-titulo-viii", "ea-parlamento", "ea-junta", "lp-revision", "lp-notificacion-rechazada", "lp-nulidad", "eb-norma", "eb-edad"]
+    },
+    {
+      "nombre": "Repaso Constitución y Estatuto",
+      "descripcion": "Las preguntas de la Constitución y del Estatuto de Andalucía en un solo test.",
+      "tiempoLimiteMin": 30,
+      "penalizacionFallo": "NINGUNA",
+      "etiquetas": ["Constitución", "Estatuto de Andalucía", "Medio"],
+      "preguntas": ["ce-articulos", "ce-referendum", "ce-forma-politica", "ce-mayoria-edad", "ce-cortes", "ce-congreso-mandato", "ce-detencion", "ce-tribunal-constitucional", "ce-defensor-pueblo", "ce-titulo-viii", "ea-norma", "ea-capital", "ea-tsja", "ea-dia", "ea-bandera", "ea-parlamento", "ea-junta", "ea-mandato", "ea-presidente"]
+    },
+    {
+      "nombre": "Simulacro completo",
+      "descripcion": "Treinta preguntas de todo el temario, con penalización como en el examen.",
+      "tiempoLimiteMin": 40,
+      "penalizacionFallo": "UN_TERCIO",
+      "etiquetas": ["Simulacro", "Constitución", "Estatuto de Andalucía", "Procedimiento administrativo", "Empleo público", "Difícil"],
+      "preguntas": ["ce-articulos", "ce-referendum", "ce-forma-politica", "ce-mayoria-edad", "ce-congreso-mandato", "ce-detencion", "ce-tribunal-constitucional", "ce-defensor-pueblo", "ce-titulo-viii", "ea-norma", "ea-capital", "ea-tsja", "ea-dia", "ea-parlamento", "ea-junta", "ea-mandato", "ea-presidente", "lp-plazo-supletorio", "lp-plazo-maximo", "lp-alzada", "lp-reposicion", "lp-revision", "lp-dias-habiles", "lp-notificacion-rechazada", "lp-obligados-electronica", "lp-silencio", "lp-subsanacion", "lp-nulidad", "eb-norma", "eb-edad"]
     }
   ]
 }

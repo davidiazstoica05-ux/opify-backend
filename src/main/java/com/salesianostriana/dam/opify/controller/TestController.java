@@ -4,6 +4,7 @@ import com.salesianostriana.dam.opify.dto.common.PageResponse;
 import com.salesianostriana.dam.opify.dto.test.TestDetalleResponse;
 import com.salesianostriana.dam.opify.dto.test.TestRequest;
 import com.salesianostriana.dam.opify.dto.test.TestResumenResponse;
+import com.salesianostriana.dam.opify.model.Tamano;
 import com.salesianostriana.dam.opify.service.TestService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -22,8 +23,9 @@ public class TestController {
     private final TestService testService;
 
     /**
-     * GET /tests?q=&etiqueta=&publicado=&page=0&size=10&sort=nombre,asc
+     * GET /tests?q=&etiqueta=&publicado=&tamano=&page=0&size=10&sort=nombre,asc
      * etiqueta = id; publicado (true/false) solo filtra para el ADMIN.
+     * tamano = CORTO, MEDIO o LARGO; otro valor da 400 (Spring no lo puede convertir al enum).
      */
     @PreAuthorize("isAuthenticated()")
     @GetMapping
@@ -31,8 +33,9 @@ public class TestController {
             @RequestParam(required = false) String q,
             @RequestParam(required = false) Long etiqueta,
             @RequestParam(required = false) Boolean publicado,
+            @RequestParam(required = false) Tamano tamano,
             @PageableDefault(size = 10, sort = "fechaCreacion", direction = Sort.Direction.DESC) Pageable pageable) {
-        return testService.findAll(q, etiqueta, publicado, pageable);
+        return testService.findAll(q, etiqueta, publicado, tamano, pageable);
     }
 
     @GetMapping("/{id}")
