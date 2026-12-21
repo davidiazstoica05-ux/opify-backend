@@ -1,0 +1,17 @@
+# Lo que Docker no copia al construir la imagen: solo hacen falta pom.xml y src/
+target/
+.git/
+.github/
+.idea/
+.vscode/
+*.iml
+.mvn/
+mvnw
+mvnw.cmd
+docs/
+ia/
+*.md
+*.log
+# Los secretos nunca dentro de la imagen
+.env
+*.env
