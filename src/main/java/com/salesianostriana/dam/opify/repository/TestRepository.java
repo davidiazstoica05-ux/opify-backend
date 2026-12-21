@@ -26,6 +26,7 @@ public interface TestRepository extends JpaRepository<Test, Long> {
      *    Vacío = sin filtro.
      *  - etiquetaId: null = sin filtro. Con exists y no con join, para no repetir tests.
      *  - publicado: null = todos (solo el ADMIN); true = publicados; false = borradores.
+     *  - min/max: número de preguntas del filtro de tamaño (enum Tamano). null = sin filtro.
      */
     @Query("""
             select t from Test t
@@ -35,8 +36,10 @@ public interface TestRepository extends JpaRepository<Test, Long> {
                    or translate(lower(coalesce(t.descripcion, '')), 'áéíóúàèìòùü', 'aeiouaeiouu')
                        like concat('%', translate(lower(:texto), 'áéíóúàèìòùü', 'aeiouaeiouu'), '%'))
               and (:etiquetaId is null or exists (select e from t.etiquetas e where e.id = :etiquetaId))
+              and (:min is null or size(t.preguntas) between :min and :max)
             """)
-    Page<Test> buscar(String texto, Long etiquetaId, Boolean publicado, Pageable pageable);
+    Page<Test> buscar(String texto, Long etiquetaId, Boolean publicado,
+                      Integer min, Integer max, Pageable pageable);
 
     /** [testId, veces que se ha hecho] de esos tests. Los que nunca se han hecho no salen. */
     @Query("select r.test.id, count(r) from Realizacion r where r.test.id in :testIds group by r.test.id")

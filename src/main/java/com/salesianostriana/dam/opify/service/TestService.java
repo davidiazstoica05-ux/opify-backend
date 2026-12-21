@@ -11,6 +11,7 @@ import com.salesianostriana.dam.opify.error.PeticionIncorrectaException;
 import com.salesianostriana.dam.opify.model.Etiqueta;
 import com.salesianostriana.dam.opify.model.Pregunta;
 import com.salesianostriana.dam.opify.model.Rol;
+import com.salesianostriana.dam.opify.model.Tamano;
 import com.salesianostriana.dam.opify.model.Test;
 import com.salesianostriana.dam.opify.model.TestPregunta;
 import com.salesianostriana.dam.opify.model.Usuario;
@@ -46,12 +47,16 @@ public class TestService {
     private final UsuarioActual usuarioActual;
 
     @Transactional(readOnly = true)
-    public PageResponse<TestResumenResponse> findAll(String q, Long etiquetaId, Boolean publicado, Pageable pageable) {
+    public PageResponse<TestResumenResponse> findAll(String q, Long etiquetaId, Boolean publicado,
+                                                     Tamano tamano, Pageable pageable) {
         Usuario usuario = usuarioActual.get();
         String texto = q == null ? "" : q.trim();
         // El filtro de estado es del ADMIN (A2); un USER solo ve los publicados, pida lo que pida
         Boolean estado = esAdmin(usuario) ? publicado : Boolean.TRUE;
-        Page<Test> pagina = testRepository.buscar(texto, etiquetaId, estado, pageable);
+        // Sin tamaño, min y max van a null y la consulta no filtra por número de preguntas
+        Integer min = tamano == null ? null : tamano.getMinPreguntas();
+        Integer max = tamano == null ? null : tamano.getMaxPreguntas();
+        Page<Test> pagina = testRepository.buscar(texto, etiquetaId, estado, min, max, pageable);
         List<Long> ids = pagina.map(Test::getId).getContent();
         // Inicializa las etiquetas de esas mismas entidades (misma transacción): sin N+1
         testRepository.findConEtiquetasByIdIn(ids);

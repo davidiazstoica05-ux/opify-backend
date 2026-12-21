@@ -83,7 +83,7 @@ así que no se pueden usar para registrar otra cuenta. El front debe cerrar la s
 |---|---|---|---|---|---|---|
 | ✅ | GET | `/tests` | autenticado (USER solo ve publicados) | – | `PageResponse<TestResumenResponse>` | U2, A2 |
 | ✅ | GET | `/tests/{id}` | autenticado | – | `TestDetalleResponse` | U3, A3 |
-| ✅ | GET | `/tests?q=&etiqueta=&publicado=` | autenticado | – | `PageResponse<TestResumenResponse>`; `q` busca en nombre y descripción sin distinguir mayúsculas ni tildes, `etiqueta` es su id, `publicado` (true/false) solo filtra para el ADMIN | U2, A2 |
+| ✅ | GET | `/tests?q=&etiqueta=&publicado=&tamano=` | autenticado | – | `PageResponse<TestResumenResponse>`; `q` busca en nombre y descripción sin distinguir mayúsculas ni tildes, `etiqueta` es su id, `publicado` (true/false) solo filtra para el ADMIN, `tamano` = `CORTO` (hasta 10 preguntas), `MEDIO` (11-20) o `LARGO` (más de 20); otro valor da 400 | U2, A2 |
 | ✅ | POST | `/tests` | ADMIN | `TestRequest` | 201 `TestDetalleResponse` (400 si una pregunta o etiqueta no existe o hay preguntas repetidas) | A4 |
 | ✅ | PUT | `/tests/{id}` | ADMIN | `TestRequest` | `TestDetalleResponse` (mismos 400; 409 si ya se ha realizado y cambian preguntas, puntuaciones, penalización o tiempo) | A4 |
 | ✅ | DELETE | `/tests/{id}` | ADMIN | – | 204 (409 si ya se ha realizado: para ocultarlo, despublicarlo; si no, se borran también sus favoritos) | A5 |
