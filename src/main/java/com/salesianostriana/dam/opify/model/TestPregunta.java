@@ -12,7 +12,10 @@ import lombok.experimental.SuperBuilder;
  * Es lo que el guion llama "puntuación dentro de un test".
  */
 @Entity
-@Table(uniqueConstraints = @UniqueConstraint(columnNames = {"test_id", "pregunta_id"}))
+// El índice de pregunta_id es para contar los usos de una pregunta (#37):
+// la unique empieza por test_id y no sirve para buscar solo por pregunta.
+@Table(uniqueConstraints = @UniqueConstraint(columnNames = {"test_id", "pregunta_id"}),
+        indexes = @Index(name = "idx_test_pregunta_pregunta", columnList = "pregunta_id"))
 @Getter
 @Setter
 @NoArgsConstructor

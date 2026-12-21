@@ -23,6 +23,7 @@ import com.salesianostriana.dam.opify.model.Opcion;
 import com.salesianostriana.dam.opify.model.PenalizacionFallo;
 import com.salesianostriana.dam.opify.model.Pregunta;
 import com.salesianostriana.dam.opify.model.Rol;
+import com.salesianostriana.dam.opify.model.Tema;
 import com.salesianostriana.dam.opify.model.Test;
 import com.salesianostriana.dam.opify.model.Usuario;
 import com.salesianostriana.dam.opify.repository.EtiquetaRepository;
@@ -63,8 +64,9 @@ public class CargaDemo implements ApplicationRunner {
     /** Estructura de carga-inicial.json. */
     record Datos(List<EtiquetaJson> etiquetas, List<PreguntaJson> preguntas, List<TestJson> tests) {}
     record EtiquetaJson(String nombre, ColorEtiqueta color) {}
-    /** correcta = posición (desde 0) de la opción correcta. */
-    record PreguntaJson(String clave, String enunciado, String explicacion, List<String> opciones, int correcta) {}
+    /** correcta = posición (desde 0) de la opción correcta. etiquetas es opcional (#37). */
+    record PreguntaJson(String clave, Tema tema, List<String> etiquetas, String enunciado, String explicacion,
+                        List<String> opciones, int correcta) {}
     record TestJson(String nombre, String descripcion, Integer tiempoLimiteMin,
                     PenalizacionFallo penalizacionFallo, List<String> etiquetas, List<String> preguntas) {}
 
@@ -96,7 +98,7 @@ public class CargaDemo implements ApplicationRunner {
                         Etiqueta.builder().nombre(e.nombre()).color(e.color()).build()))));
 
         Map<String, Pregunta> preguntas = new HashMap<>();
-        datos.preguntas().forEach(p -> preguntas.put(p.clave(), preguntaRepository.save(pregunta(p))));
+        datos.preguntas().forEach(p -> preguntas.put(p.clave(), preguntaRepository.save(pregunta(p, etiquetas))));
 
         for (TestJson t : datos.tests()) {
             Test test = Test.builder()
@@ -133,22 +135,29 @@ public class CargaDemo implements ApplicationRunner {
     }
 
     /** Si el JSON está mal, falla al arrancar con un mensaje que dice qué pregunta es (y no se guarda nada). */
-    private Pregunta pregunta(PreguntaJson p) {
+    private Pregunta pregunta(PreguntaJson p, Map<String, Etiqueta> etiquetas) {
         if (p.correcta() < 0 || p.correcta() >= p.opciones().size()) {
             throw new IllegalStateException("carga-inicial.json: la pregunta '" + p.clave()
                     + "' no tiene una opción correcta válida");
         }
-        Pregunta pregunta = Pregunta.builder().enunciado(p.enunciado()).explicacion(p.explicacion()).build();
+        if (p.tema() == null) {
+            throw new IllegalStateException("carga-inicial.json: la pregunta '" + p.clave() + "' no tiene tema");
+        }
+        Pregunta pregunta = Pregunta.builder().tema(p.tema()).enunciado(p.enunciado()).explicacion(p.explicacion()).build();
+        if (p.etiquetas() != null) {
+            p.etiquetas().forEach(nombre -> pregunta.getEtiquetas().add(buscar(etiquetas, nombre, p.clave())));
+        }
         for (int i = 0; i < p.opciones().size(); i++) {
             pregunta.addOpcion(Opcion.builder().texto(p.opciones().get(i)).correcta(i == p.correcta()).build());
         }
         return pregunta;
     }
 
-    private static <T> T buscar(Map<String, T> mapa, String clave, String test) {
+    /** donde = el test o la pregunta que hace referencia a la clave, para el mensaje de error. */
+    private static <T> T buscar(Map<String, T> mapa, String clave, String donde) {
         T valor = mapa.get(clave);
         if (valor == null) {
-            throw new IllegalStateException("carga-inicial.json: el test '" + test + "' usa '" + clave
+            throw new IllegalStateException("carga-inicial.json: '" + donde + "' usa '" + clave
                     + "', que no existe");
         }
         return valor;

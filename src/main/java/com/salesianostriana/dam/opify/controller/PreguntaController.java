@@ -2,6 +2,7 @@ package com.salesianostriana.dam.opify.controller;
 
 
 import com.salesianostriana.dam.opify.dto.common.PageResponse;
+import com.salesianostriana.dam.opify.dto.pregunta.PreguntaFiltro;
 import com.salesianostriana.dam.opify.dto.pregunta.PreguntaRequest;
 import com.salesianostriana.dam.opify.dto.pregunta.PreguntaResponse;
 import com.salesianostriana.dam.opify.service.PreguntaService;
@@ -22,10 +23,17 @@ public class PreguntaController {
 
     private final PreguntaService preguntaService;
 
+    /**
+     * #37 · GET /preguntas?texto=&tema=&etiquetas=1,4&tipo=&estado=&minUsos=&desde=&hasta=
+     *                      &page=0&size=10&sort=vecesUsada,desc
+     * Todos los filtros son opcionales y combinables (ver PreguntaFiltro y PreguntaSpecs).
+     * Sin filtros, totalElements es el total del banco (cabecera de A6).
+     */
     @GetMapping
-    public PageResponse<PreguntaResponse> findAllTexto(
-            @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.DESC) Pageable pageable,@RequestParam(required = false) String texto) {
-        return preguntaService.obtenerPreguntaTexto(texto,pageable) ;
+    public PageResponse<PreguntaResponse> findAll(
+            @Valid PreguntaFiltro filtro,
+            @PageableDefault(size = 10, sort = "fechaActualizacion", direction = Sort.Direction.DESC) Pageable pageable) {
+        return preguntaService.buscar(filtro, pageable);
     }
 
     @GetMapping("/{id}")
