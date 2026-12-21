@@ -1,0 +1,288 @@
+{
+  "etiquetas": [
+    { "nombre": "Constitución", "color": "TURQUESA" },
+    { "nombre": "Estatuto de Andalucía", "color": "VERDE" },
+    { "nombre": "Procedimiento administrativo", "color": "AZUL" },
+    { "nombre": "Empleo público", "color": "GRIS" },
+    { "nombre": "Simulacro", "color": "NARANJA" },
+    { "nombre": "Fácil", "color": "VERDE" },
+    { "nombre": "Medio", "color": "NARANJA" },
+    { "nombre": "Difícil", "color": "ROJO" }
+  ],
+  "preguntas": [
+    {
+      "clave": "ce-articulos",
+      "enunciado": "¿Cuántos artículos tiene la Constitución Española de 1978?",
+      "explicacion": "La Constitución tiene 169 artículos, además de sus disposiciones adicionales, transitorias, derogatoria y final.",
+      "opciones": ["139", "169", "196", "159"],
+      "correcta": 1
+    },
+    {
+      "clave": "ce-referendum",
+      "enunciado": "¿En qué fecha se ratificó la Constitución Española en referéndum?",
+      "explicacion": "Se ratificó en referéndum el 6 de diciembre de 1978. El Rey la sancionó el 27 de diciembre y se publicó en el BOE el 29 de diciembre.",
+      "opciones": ["6 de diciembre de 1978", "27 de diciembre de 1978", "29 de diciembre de 1978", "31 de octubre de 1978"],
+      "correcta": 0
+    },
+    {
+      "clave": "ce-forma-politica",
+      "enunciado": "Según el artículo 1.3 de la Constitución, la forma política del Estado español es:",
+      "explicacion": "Artículo 1.3: la forma política del Estado español es la Monarquía parlamentaria.",
+      "opciones": ["La República federal", "La Monarquía parlamentaria", "La Monarquía constitucional absoluta", "El Estado autonómico"],
+      "correcta": 1
+    },
+    {
+      "clave": "ce-mayoria-edad",
+      "enunciado": "Según el artículo 12 de la Constitución, los españoles son mayores de edad a los:",
+      "explicacion": "Artículo 12: los españoles son mayores de edad a los dieciocho años.",
+      "opciones": ["16 años", "18 años", "21 años", "17 años"],
+      "correcta": 1
+    },
+    {
+      "clave": "ce-cortes",
+      "enunciado": "Las Cortes Generales están formadas por:",
+      "explicacion": "Artículo 66.1: las Cortes Generales representan al pueblo español y están formadas por el Congreso de los Diputados y el Senado.",
+      "opciones": ["El Congreso de los Diputados y el Senado", "El Congreso, el Senado y el Gobierno", "El Congreso y el Consejo de Estado", "El Senado y el Tribunal Constitucional"],
+      "correcta": 0
+    },
+    {
+      "clave": "ce-congreso-mandato",
+      "enunciado": "¿Por cuántos años es elegido el Congreso de los Diputados?",
+      "explicacion": "Artículo 68.4: el Congreso es elegido por cuatro años.",
+      "opciones": ["2 años", "4 años", "5 años", "6 años"],
+      "correcta": 1
+    },
+    {
+      "clave": "ce-detencion",
+      "enunciado": "Según el artículo 17.2 de la Constitución, la detención preventiva no podrá durar más de:",
+      "explicacion": "Artículo 17.2: en el plazo máximo de setenta y dos horas el detenido deberá ser puesto en libertad o a disposición de la autoridad judicial.",
+      "opciones": ["24 horas", "48 horas", "72 horas", "96 horas"],
+      "correcta": 2
+    },
+    {
+      "clave": "ce-tribunal-constitucional",
+      "enunciado": "¿Cuántos miembros componen el Tribunal Constitucional?",
+      "explicacion": "Artículo 159.1: el Tribunal Constitucional se compone de 12 miembros nombrados por el Rey.",
+      "opciones": ["9", "10", "12", "15"],
+      "correcta": 2
+    },
+    {
+      "clave": "ce-defensor-pueblo",
+      "enunciado": "Según el artículo 54 de la Constitución, el Defensor del Pueblo es:",
+      "explicacion": "Artículo 54: el Defensor del Pueblo es alto comisionado de las Cortes Generales, designado por ellas para la defensa de los derechos del Título I.",
+      "opciones": ["Alto comisionado de las Cortes Generales", "Un órgano dependiente del Gobierno", "Un miembro del Consejo General del Poder Judicial", "Un delegado del Rey"],
+      "correcta": 0
+    },
+    {
+      "clave": "ce-titulo-viii",
+      "enunciado": "¿Qué regula el Título VIII de la Constitución?",
+      "explicacion": "El Título VIII regula la organización territorial del Estado. La Corona es el Título II, las Cortes Generales el III y el Tribunal Constitucional el IX.",
+      "opciones": ["La Corona", "Las Cortes Generales", "La organización territorial del Estado", "El Tribunal Constitucional"],
+      "correcta": 2
+    },
+    {
+      "clave": "ea-norma",
+      "enunciado": "¿Qué norma aprueba el vigente Estatuto de Autonomía para Andalucía?",
+      "explicacion": "El Estatuto vigente es la reforma aprobada por la Ley Orgánica 2/2007, de 19 de marzo. El primer Estatuto fue la Ley Orgánica 6/1981, de 30 de diciembre.",
+      "opciones": ["Ley Orgánica 6/1981, de 30 de diciembre", "Ley Orgánica 2/2007, de 19 de marzo", "Ley 2/2007, de 19 de marzo", "Ley Orgánica 2/2007, de 28 de febrero"],
+      "correcta": 1
+    },
+    {
+      "clave": "ea-capital",
+      "enunciado": "Según el Estatuto de Autonomía, la capital de Andalucía es:",
+      "explicacion": "Artículo 4: la capital es Sevilla, sede del Parlamento, de la Presidencia de la Junta y del Consejo de Gobierno.",
+      "opciones": ["Granada", "Sevilla", "Córdoba", "Málaga"],
+      "correcta": 1
+    },
+    {
+      "clave": "ea-tsja",
+      "enunciado": "¿Dónde tiene su sede el Tribunal Superior de Justicia de Andalucía?",
+      "explicacion": "Artículo 4: la sede del Tribunal Superior de Justicia es Granada, sin perjuicio de que algunas Salas se ubiquen en otras ciudades.",
+      "opciones": ["Sevilla", "Málaga", "Granada", "Córdoba"],
+      "correcta": 2
+    },
+    {
+      "clave": "ea-dia",
+      "enunciado": "Según el Estatuto, el Día de Andalucía es el:",
+      "explicacion": "Artículo 3: el día de Andalucía es el 28 de febrero.",
+      "opciones": ["28 de febrero", "4 de diciembre", "19 de marzo", "12 de octubre"],
+      "correcta": 0
+    },
+    {
+      "clave": "ea-bandera",
+      "enunciado": "La bandera de Andalucía está formada por:",
+      "explicacion": "Artículo 3.1: tres franjas horizontales, verde, blanca y verde, de igual anchura, tal como se aprobó en la Asamblea de Ronda de 1918.",
+      "opciones": ["Tres franjas horizontales verde, blanca y verde de igual anchura", "Dos franjas horizontales, verde y blanca", "Tres franjas verticales verde, blanca y verde", "Una franja blanca con el escudo de Andalucía en el centro"],
+      "correcta": 0
+    },
+    {
+      "clave": "ea-parlamento",
+      "enunciado": "El Parlamento de Andalucía está compuesto por un mínimo de:",
+      "explicacion": "Artículo 101: el Parlamento está compuesto por un mínimo de 109 Diputados y Diputadas.",
+      "opciones": ["90 diputados", "100 diputados", "109 diputados", "120 diputados"],
+      "correcta": 2
+    },
+    {
+      "clave": "ea-junta",
+      "enunciado": "La Junta de Andalucía está integrada por:",
+      "explicacion": "Artículo 99: la Junta de Andalucía está integrada por el Parlamento, la Presidencia de la Junta y el Consejo de Gobierno.",
+      "opciones": ["El Parlamento, la Presidencia de la Junta y el Consejo de Gobierno", "El Parlamento y el Consejo de Gobierno", "La Presidencia, el Consejo de Gobierno y el Tribunal Superior de Justicia", "El Consejo de Gobierno y el Defensor del Pueblo Andaluz"],
+      "correcta": 0
+    },
+    {
+      "clave": "ea-mandato",
+      "enunciado": "¿Por cuántos años es elegido el Parlamento de Andalucía?",
+      "explicacion": "Artículo 101: el Parlamento es elegido por cuatro años.",
+      "opciones": ["3 años", "4 años", "5 años", "6 años"],
+      "correcta": 1
+    },
+    {
+      "clave": "ea-presidente",
+      "enunciado": "El Presidente de la Junta de Andalucía es elegido por:",
+      "explicacion": "El Parlamento elige al Presidente de entre sus miembros, y después lo nombra el Rey.",
+      "opciones": ["Los ciudadanos, en votación directa", "El Parlamento, de entre sus miembros", "El Consejo de Gobierno", "El Rey, a propuesta del Gobierno de España"],
+      "correcta": 1
+    },
+    {
+      "clave": "lp-plazo-supletorio",
+      "enunciado": "Según la Ley 39/2015, si la norma reguladora del procedimiento no fija el plazo máximo para resolver, este será de:",
+      "explicacion": "Artículo 21.3: cuando las normas reguladoras no fijen el plazo máximo, este será de tres meses.",
+      "opciones": ["Un mes", "Tres meses", "Seis meses", "Un año"],
+      "correcta": 1
+    },
+    {
+      "clave": "lp-plazo-maximo",
+      "enunciado": "El plazo máximo para resolver que puede fijar una norma reguladora no puede exceder de (salvo ley o Derecho de la Unión Europea):",
+      "explicacion": "Artículo 21.2: el plazo no podrá exceder de seis meses, salvo que una norma con rango de ley o el Derecho de la Unión Europea establezcan uno mayor.",
+      "opciones": ["Tres meses", "Seis meses", "Nueve meses", "Doce meses"],
+      "correcta": 1
+    },
+    {
+      "clave": "lp-alzada",
+      "enunciado": "Si el acto es expreso, ¿cuál es el plazo para interponer el recurso de alzada?",
+      "explicacion": "Artículo 122.1: el plazo del recurso de alzada contra un acto expreso es de un mes.",
+      "opciones": ["Diez días", "Un mes", "Dos meses", "Tres meses"],
+      "correcta": 1
+    },
+    {
+      "clave": "lp-reposicion",
+      "enunciado": "Si el acto es expreso, ¿cuál es el plazo para interponer el recurso potestativo de reposición?",
+      "explicacion": "Artículo 124.1: el plazo del recurso de reposición contra un acto expreso es de un mes.",
+      "opciones": ["Quince días", "Un mes", "Dos meses", "Tres meses"],
+      "correcta": 1
+    },
+    {
+      "clave": "lp-revision",
+      "enunciado": "Cuando se basa en un error de hecho que resulte de los documentos del expediente, el recurso extraordinario de revisión se interpone en el plazo de:",
+      "explicacion": "Artículo 125.2: en la causa a) el plazo es de cuatro años desde la notificación de la resolución impugnada; en las demás, tres meses.",
+      "opciones": ["Tres meses", "Un año", "Cuatro años", "Cinco años"],
+      "correcta": 2
+    },
+    {
+      "clave": "lp-dias-habiles",
+      "enunciado": "Según la Ley 39/2015, cuando los plazos se señalan por días, salvo que se diga otra cosa, se entiende que son:",
+      "explicacion": "Artículo 30.2: los plazos por días son hábiles, y se excluyen los sábados, los domingos y los festivos.",
+      "opciones": ["Naturales", "Hábiles, excluyendo sábados, domingos y festivos", "Hábiles, excluyendo solo domingos y festivos", "Naturales, excluyendo los festivos"],
+      "correcta": 1
+    },
+    {
+      "clave": "lp-notificacion-rechazada",
+      "enunciado": "Una notificación electrónica se entiende rechazada si, desde su puesta a disposición, transcurren sin acceder a su contenido:",
+      "explicacion": "Artículo 43.2: se entiende rechazada cuando hayan transcurrido diez días naturales desde la puesta a disposición sin que se acceda a su contenido.",
+      "opciones": ["Cinco días hábiles", "Diez días hábiles", "Diez días naturales", "Quince días naturales"],
+      "correcta": 2
+    },
+    {
+      "clave": "lp-obligados-electronica",
+      "enunciado": "¿Quiénes están obligados a relacionarse electrónicamente con las Administraciones Públicas?",
+      "explicacion": "Artículo 14.2: entre otros, están obligadas las personas jurídicas. Las personas físicas pueden elegir, salvo excepciones.",
+      "opciones": ["Todas las personas físicas mayores de edad", "Las personas jurídicas", "Solo los funcionarios públicos", "Nadie: siempre es voluntario"],
+      "correcta": 1
+    },
+    {
+      "clave": "lp-silencio",
+      "enunciado": "En los procedimientos iniciados a solicitud del interesado, ¿qué efecto tiene, como regla general, el silencio administrativo?",
+      "explicacion": "Artículo 24.1: como regla general, el vencimiento del plazo sin resolución expresa permite entender estimada la solicitud.",
+      "opciones": ["Desestimatorio", "Estimatorio", "No produce ningún efecto", "La nulidad del procedimiento"],
+      "correcta": 1
+    },
+    {
+      "clave": "lp-subsanacion",
+      "enunciado": "Si una solicitud no reúne los requisitos, ¿qué plazo tiene el interesado para subsanarla?",
+      "explicacion": "Artículo 68.1: se requiere al interesado para que la subsane en un plazo de diez días.",
+      "opciones": ["Cinco días", "Diez días", "Quince días", "Un mes"],
+      "correcta": 1
+    },
+    {
+      "clave": "lp-nulidad",
+      "enunciado": "Los actos dictados por un órgano manifiestamente incompetente por razón de la materia o del territorio son:",
+      "explicacion": "Artículo 47.1.b): son nulos de pleno derecho.",
+      "opciones": ["Anulables", "Nulos de pleno derecho", "Válidos si se convalidan", "Irregularidades no invalidantes"],
+      "correcta": 1
+    },
+    {
+      "clave": "eb-norma",
+      "enunciado": "¿Qué norma aprueba el texto refundido de la Ley del Estatuto Básico del Empleado Público?",
+      "explicacion": "El texto refundido se aprobó por el Real Decreto Legislativo 5/2015, de 30 de octubre.",
+      "opciones": ["Ley 7/2007, de 12 de abril", "Real Decreto Legislativo 5/2015, de 30 de octubre", "Ley 39/2015, de 1 de octubre", "Real Decreto Legislativo 2/2015, de 23 de octubre"],
+      "correcta": 1
+    },
+    {
+      "clave": "eb-edad",
+      "enunciado": "Según el Estatuto Básico del Empleado Público, ¿qué edad mínima hay que tener para acceder al empleo público?",
+      "explicacion": "Artículo 56.1.c): tener cumplidos dieciséis años y no exceder, en su caso, de la edad máxima de jubilación forzosa.",
+      "opciones": ["14 años", "16 años", "18 años", "21 años"],
+      "correcta": 1
+    }
+  ],
+  "tests": [
+    {
+      "nombre": "Constitución Española de 1978",
+      "descripcion": "Preguntas básicas sobre la estructura de la Constitución, sus instituciones y algunos derechos fundamentales.",
+      "tiempoLimiteMin": 15,
+      "penalizacionFallo": "NINGUNA",
+      "etiquetas": ["Constitución", "Fácil"],
+      "preguntas": ["ce-articulos", "ce-referendum", "ce-forma-politica", "ce-mayoria-edad", "ce-cortes", "ce-congreso-mandato", "ce-detencion", "ce-tribunal-constitucional", "ce-defensor-pueblo", "ce-titulo-viii"]
+    },
+    {
+      "nombre": "Estatuto de Autonomía para Andalucía",
+      "descripcion": "Símbolos, sedes e instituciones de la Comunidad Autónoma según la Ley Orgánica 2/2007.",
+      "tiempoLimiteMin": 15,
+      "penalizacionFallo": "NINGUNA",
+      "etiquetas": ["Estatuto de Andalucía", "Medio"],
+      "preguntas": ["ea-norma", "ea-capital", "ea-tsja", "ea-dia", "ea-bandera", "ea-parlamento", "ea-junta", "ea-mandato", "ea-presidente"]
+    },
+    {
+      "nombre": "Ley 39/2015 del Procedimiento Administrativo Común",
+      "descripcion": "Plazos, silencio, notificaciones y recursos. Cada fallo resta un cuarto del valor de la pregunta.",
+      "tiempoLimiteMin": 20,
+      "penalizacionFallo": "UN_CUARTO",
+      "etiquetas": ["Procedimiento administrativo", "Difícil"],
+      "preguntas": ["lp-plazo-supletorio", "lp-plazo-maximo", "lp-alzada", "lp-reposicion", "lp-revision", "lp-dias-habiles", "lp-notificacion-rechazada", "lp-obligados-electronica", "lp-silencio", "lp-subsanacion"]
+    },
+    {
+      "nombre": "Simulacro Auxiliar Administrativo",
+      "descripcion": "Preguntas de todo el temario con tiempo y penalización como en el examen: cada fallo resta un tercio.",
+      "tiempoLimiteMin": 15,
+      "penalizacionFallo": "UN_TERCIO",
+      "etiquetas": ["Simulacro", "Constitución", "Estatuto de Andalucía", "Procedimiento administrativo", "Empleo público", "Difícil"],
+      "preguntas": ["ce-detencion", "ce-tribunal-constitucional", "ce-titulo-viii", "ea-parlamento", "ea-junta", "lp-revision", "lp-notificacion-rechazada", "lp-nulidad", "eb-norma", "eb-edad"]
+    },
+    {
+      "nombre": "Repaso Constitución y Estatuto",
+      "descripcion": "Las preguntas de la Constitución y del Estatuto de Andalucía en un solo test.",
+      "tiempoLimiteMin": 30,
+      "penalizacionFallo": "NINGUNA",
+      "etiquetas": ["Constitución", "Estatuto de Andalucía", "Medio"],
+      "preguntas": ["ce-articulos", "ce-referendum", "ce-forma-politica", "ce-mayoria-edad", "ce-cortes", "ce-congreso-mandato", "ce-detencion", "ce-tribunal-constitucional", "ce-defensor-pueblo", "ce-titulo-viii", "ea-norma", "ea-capital", "ea-tsja", "ea-dia", "ea-bandera", "ea-parlamento", "ea-junta", "ea-mandato", "ea-presidente"]
+    },
+    {
+      "nombre": "Simulacro completo",
+      "descripcion": "Treinta preguntas de todo el temario, con penalización como en el examen.",
+      "tiempoLimiteMin": 40,
+      "penalizacionFallo": "UN_TERCIO",
+      "etiquetas": ["Simulacro", "Constitución", "Estatuto de Andalucía", "Procedimiento administrativo", "Empleo público", "Difícil"],
+      "preguntas": ["ce-articulos", "ce-referendum", "ce-forma-politica", "ce-mayoria-edad", "ce-congreso-mandato", "ce-detencion", "ce-tribunal-constitucional", "ce-defensor-pueblo", "ce-titulo-viii", "ea-norma", "ea-capital", "ea-tsja", "ea-dia", "ea-parlamento", "ea-junta", "ea-mandato", "ea-presidente", "lp-plazo-supletorio", "lp-plazo-maximo", "lp-alzada", "lp-reposicion", "lp-revision", "lp-dias-habiles", "lp-notificacion-rechazada", "lp-obligados-electronica", "lp-silencio", "lp-subsanacion", "lp-nulidad", "eb-norma", "eb-edad"]
+    }
+  ]
+}

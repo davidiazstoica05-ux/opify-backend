@@ -1,9 +1,8 @@
 package com.salesianostriana.dam.opify.config;
 
-import com.salesianostriana.dam.opify.model.*;
-import com.salesianostriana.dam.opify.repository.*;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import java.time.LocalDateTime;
+import java.util.Set;
+
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
@@ -11,8 +10,27 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.Set;
+import com.salesianostriana.dam.opify.model.ColorEtiqueta;
+import com.salesianostriana.dam.opify.model.EstadoRealizacion;
+import com.salesianostriana.dam.opify.model.Etiqueta;
+import com.salesianostriana.dam.opify.model.Favorito;
+import com.salesianostriana.dam.opify.model.Opcion;
+import com.salesianostriana.dam.opify.model.PenalizacionFallo;
+import com.salesianostriana.dam.opify.model.Pregunta;
+import com.salesianostriana.dam.opify.model.Realizacion;
+import com.salesianostriana.dam.opify.model.RespuestaUsuario;
+import com.salesianostriana.dam.opify.model.Rol;
+import com.salesianostriana.dam.opify.model.Test;
+import com.salesianostriana.dam.opify.model.Usuario;
+import com.salesianostriana.dam.opify.repository.EtiquetaRepository;
+import com.salesianostriana.dam.opify.repository.FavoritoRepository;
+import com.salesianostriana.dam.opify.repository.PreguntaRepository;
+import com.salesianostriana.dam.opify.repository.RealizacionRepository;
+import com.salesianostriana.dam.opify.repository.TestRepository;
+import com.salesianostriana.dam.opify.repository.UsuarioRepository;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Datos de prueba. SOLO se ejecuta con el perfil "dev" (la BD es H2 en memoria,
@@ -155,9 +173,39 @@ public class DataSeed implements ApplicationRunner {
         r.addRespuesta(respuestaUsuario(p4, Set.of(), false, 0));
         realizacionRepository.save(r);
 
+        // ---------- HU-08 (Javi): historial largo de "user" para probar las estadísticas ----------
+        // 14 realizaciones finalizadas alternando t1 y t2, de hace 28 a hace 2 días, con la nota subiendo,
+        // y 3 más de hace 38 a 58 días (el "mes anterior" para el «+X vs. mes anterior» de U8).
+        // Sin respuestas guardadas: sirven para las gráficas, no para la corrección (U5).
+        realizacionFinalizada(user, t1, 58, 3.0, 1, 2, 1);
+        realizacionFinalizada(user, t2, 48, 3.5, 1, 2, 1);
+        realizacionFinalizada(user, t1, 38, 4.0, 2, 1, 1);
+        realizacionFinalizada(user, t1, 28, 2.5, 1, 2, 1);
+        realizacionFinalizada(user, t2, 26, 3.0, 1, 2, 1);
+        realizacionFinalizada(user, t1, 24, 3.5, 2, 2, 0);
+        realizacionFinalizada(user, t2, 22, 4.0, 2, 1, 1);
+        realizacionFinalizada(user, t1, 20, 4.5, 2, 1, 1);
+        realizacionFinalizada(user, t2, 18, 5.0, 2, 1, 1);
+        realizacionFinalizada(user, t1, 16, 5.5, 3, 1, 0);
+        realizacionFinalizada(user, t2, 14, 6.0, 3, 1, 0);
+        realizacionFinalizada(user, t1, 12, 6.5, 3, 0, 1);
+        realizacionFinalizada(user, t2, 10, 7.0, 3, 1, 0);
+        realizacionFinalizada(user, t1, 8, 7.5, 3, 0, 1);
+        realizacionFinalizada(user, t2, 6, 8.0, 3, 0, 1);
+        realizacionFinalizada(user, t1, 4, 8.5, 4, 0, 0);
+        realizacionFinalizada(user, t2, 2, 9.0, 4, 0, 0);
+
         // ---------- Favoritos ----------
         favoritoRepository.save(Favorito.builder().usuario(user).test(t2).build());
         favoritoRepository.save(Favorito.builder().usuario(lucia).test(t1).build());
+
+        // ---------- HU-07 (Javi): más realizaciones para probar el historial ----------
+        // Sin respuestas guardadas: sirven para los listados (U6, A12), no para la corrección (U5).
+        // Con ellas "user" tiene 3 (una en curso) y "lucia" 2, y hay varios tests y fechas distintas.
+        realizacionSinRespuestas(user, t2, EstadoRealizacion.FINALIZADA, 3, 7.5, 3, 1, 0);
+        realizacionSinRespuestas(user, t1, EstadoRealizacion.EN_CURSO, 0, 0, 0, 0, 0);
+        realizacionSinRespuestas(lucia, t1, EstadoRealizacion.FINALIZADA, 2, 10, 4, 0, 0);
+        realizacionSinRespuestas(lucia, t2, EstadoRealizacion.FINALIZADA, 5, 5, 2, 1, 1);
 
         log.info("DataSeed: {} usuarios, {} etiquetas, {} preguntas, {} tests, {} realizaciones, {} favoritos",
                 usuarioRepository.count(), etiquetaRepository.count(), preguntaRepository.count(),
@@ -166,6 +214,26 @@ public class DataSeed implements ApplicationRunner {
 
     private Etiqueta etiqueta(String nombre, ColorEtiqueta color) {
         return etiquetaRepository.save(Etiqueta.builder().nombre(nombre).color(color).build());
+    }
+
+        /**
+     * HU-08 (Javi): realización finalizada de ejemplo, sin respuestas, hace "diasAtras" días.
+     * Los tests de ejemplo tienen 4 preguntas, así que aciertos + fallos + enBlanco suman 4.
+     */
+    private void realizacionFinalizada(Usuario usuario, Test test, int diasAtras, double nota,
+                                       int aciertos, int fallos, int enBlanco) {
+        LocalDateTime inicio = LocalDateTime.now().minusDays(diasAtras);
+        realizacionRepository.save(Realizacion.builder()
+                .usuario(usuario)
+                .test(test)
+                .fechaInicio(inicio)
+                .fechaFin(inicio.plusMinutes(8))
+                .estado(EstadoRealizacion.FINALIZADA)
+                .puntuacionObtenida(nota * 4 / 10)
+                .puntuacionMaxima(4)
+                .nota(nota)
+                .aciertos(aciertos).fallos(fallos).enBlanco(enBlanco)
+                .build());
     }
 
     /** Recibe pares (texto, esCorrecta) para no escribir 4 builders por pregunta. */
@@ -191,5 +259,29 @@ public class DataSeed implements ApplicationRunner {
                 .correcta(ok)
                 .puntos(puntos)
                 .build();
+    }
+
+    
+    /**
+     * HU-07 (Javi): realización de ejemplo sin respuestas. Máximo fijo de 4 puntos; los puntos
+     * obtenidos salen de la nota. Una realización EN_CURSO empieza hace unos minutos y no tiene fin.
+     */
+    private void realizacionSinRespuestas(Usuario usuario, Test test, EstadoRealizacion estado, int diasAtras,
+                                          double nota, int aciertos, int fallos, int enBlanco) {
+        boolean finalizada = estado == EstadoRealizacion.FINALIZADA;
+        LocalDateTime inicio = finalizada
+                ? LocalDateTime.now().minusDays(diasAtras)
+                : LocalDateTime.now().minusMinutes(10);
+        realizacionRepository.save(Realizacion.builder()
+                .usuario(usuario)
+                .test(test)
+                .fechaInicio(inicio)
+                .fechaFin(finalizada ? inicio.plusMinutes(8) : null)
+                .estado(estado)
+                .puntuacionObtenida(nota * 4 / 10)
+                .puntuacionMaxima(4)
+                .nota(nota)
+                .aciertos(aciertos).fallos(fallos).enBlanco(enBlanco)
+                .build());
     }
 }

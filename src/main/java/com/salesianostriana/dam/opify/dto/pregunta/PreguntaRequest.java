@@ -2,6 +2,7 @@ package com.salesianostriana.dam.opify.dto.pregunta;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.util.List;
@@ -14,5 +15,6 @@ import java.util.List;
 public record PreguntaRequest(
         @NotBlank @Size(max = 1000) String enunciado,
         @Size(max = 2000) String explicacion,
-        @Size(min = 2) List<@Valid OpcionRequest> opciones
+        // @Size no comprueba null: sin @NotNull una petición sin opciones acabaría en 500
+        @NotNull @Size(min = 2) List<@NotNull @Valid OpcionRequest> opciones
 ) {}

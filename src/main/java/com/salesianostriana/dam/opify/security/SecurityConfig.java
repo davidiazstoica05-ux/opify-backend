@@ -1,13 +1,21 @@
 package com.salesianostriana.dam.opify.security;
 
+import com.salesianostriana.dam.opify.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -15,38 +23,63 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.List;
 
 /**
- * Configuración de seguridad PROVISIONAL: de momento todo es público (permitAll)
- * para poder desarrollar el resto de funcionalidades sin login.
+ * Seguridad de la API: sin sesiones (stateless), autenticación con JWT y
+ * autorización por URL (aquí) y por método (@PreAuthorize en cada endpoint).
  *
  * Ojo: no basta con no tener esta clase. Con spring-boot-starter-security en el pom,
  * si no hay un SecurityFilterChain propio Spring protege TODO con un login básico.
- *
- * TODO (issue "Registro + login + JWT"), de punta a punta:
- *   1. Usuario implementa UserDetails (getAuthorities a partir del rol) y bean UserDetailsService.
- *   2. Servicio que genera y valida el JWT (librería jjwt, ya está en el pom).
- *   3. Filtro OncePerRequestFilter que lea "Authorization: Bearer <token>".
- *   4. Aquí: sesión STATELESS, rutas públicas (/auth/register, /auth/login) y por rol
- *      (/admin/** solo ADMIN...), y opciones 401/403 con Problem Details.
- *   5. Endpoints /auth/register, /auth/login, /auth/me y /auth/password (ver docs/API.md).
- *   6. En el front: AuthService, jwtInterceptor, authGuard y roleGuard.
  */
 @Configuration
+@EnableMethodSecurity
 public class SecurityConfig {
 
     @Value("${opify.cors.allowed-origins}")
     private List<String> allowedOrigins;
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http,
+                                                   JwtService jwtService,
+                                                   UserDetailsService userDetailsService,
+                                                   ProblemDetailSecurityHandlers handlers) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+                // Gana la primera regla que coincide: de lo más concreto a lo más general.
+                .authorizeHttpRequests(auth -> auth
+                        // Preflight de CORS: el navegador lo manda sin token.
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/auth/register", "/auth/login").permitAll()
+                        // La consola H2 solo está activa en dev; /error es la página de errores de Spring.
+                        .requestMatchers("/h2-console/**", "/error").permitAll()
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .anyRequest().authenticated())
+                .exceptionHandling(e -> e
+                        .authenticationEntryPoint(handlers)
+                        .accessDeniedHandler(handlers))
+                // El filtro se crea aquí y no es un bean: así solo corre dentro de la cadena de seguridad.
+                .addFilterBefore(new JwtAuthenticationFilter(jwtService, userDetailsService),
+                        UsernamePasswordAuthenticationFilter.class)
                 // La consola H2 se pinta en un <iframe>: hay que permitirlo para nuestro propio origen.
                 .headers(h -> h.frameOptions(fo -> fo.sameOrigin()));
 
         return http.build();
+    }
+
+    /** Cómo busca Spring Security un usuario: lo usan el login y el filtro JWT. */
+    @Bean
+    public UserDetailsService userDetailsService(UsuarioRepository usuarioRepository) {
+        return username -> usuarioRepository.findByUsername(username)
+                .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado: " + username));
+    }
+
+    /**
+     * Comprueba usuario, contraseña y cuenta activa en el login. Spring lo monta
+     * solo a partir de los beans UserDetailsService y PasswordEncoder.
+     */
+    @Bean
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
+        return config.getAuthenticationManager();
     }
 
     /**
