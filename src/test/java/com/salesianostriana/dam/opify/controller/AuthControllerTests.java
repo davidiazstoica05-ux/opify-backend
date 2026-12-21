@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -79,6 +80,20 @@ class AuthControllerTests {
         // 40 "ñ" son 80 bytes: más de lo que admite BCrypt.
         registrar("nueva", "nueva@opify.dam", "ñ".repeat(40), "ñ".repeat(40))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void registroSinApellidosDa400() throws Exception {
+        for (String apellidos : new String[]{"", "\"apellidos\":null,", "\"apellidos\":\"   \","}) {
+            mvc.perform(post("/auth/register")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"nombre":"Prueba",%s"username":"nueva","email":"nueva@opify.dam",
+                                     "password":"clave1234","verifyPassword":"clave1234"}
+                                    """.formatted(apellidos)))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.errores[*].campo").value(hasItem("apellidos")));
+        }
     }
 
     // ---------- Login ----------
@@ -192,7 +207,7 @@ class AuthControllerTests {
         return mvc.perform(post("/auth/register")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"nombre":"Prueba","username":"%s","email":"%s","password":"%s","verifyPassword":"%s"}
+                        {"nombre":"Prueba","apellidos":"Apellido","username":"%s","email":"%s","password":"%s","verifyPassword":"%s"}
                         """.formatted(username, email, password, verify)));
     }
 
