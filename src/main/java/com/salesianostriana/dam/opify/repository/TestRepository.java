@@ -13,6 +13,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import org.springframework.data.jpa.repository.Modifying;
+
 public interface TestRepository extends JpaRepository<Test, Long> {
 
     long countByPublicadoTrue();
@@ -60,4 +62,9 @@ public interface TestRepository extends JpaRepository<Test, Long> {
     @EntityGraph("Test.detalle")
     @Query("select t from Test t where t.id = :id")
     Optional<Test> findDetalleById(Long id);
+
+    /** Al borrar un usuario, los tests que creó se quedan sin autor (creadoPor admite null). */
+    @Modifying
+    @Query("update Test t set t.creadoPor = null where t.creadoPor.id = :usuarioId")
+    void quitarAutor(Long usuarioId);
 }

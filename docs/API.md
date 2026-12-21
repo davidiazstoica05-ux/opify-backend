@@ -45,6 +45,9 @@ el rol de la base de datos, y un usuario desactivado deja de tener acceso al mom
 Cambiar la contraseña (`PUT /auth/password`) da **400** si la actual es incorrecta o la nueva no es
 válida. No invalida los tokens ya emitidos: siguen valiendo hasta que caducan.
 
+`apellidos` es obligatorio en el registro y en el alta y edición de usuarios (`RegisterRequest` y
+`UsuarioRequest`).
+
 Errores del registro: **400** (validación, contraseñas distintas o de más de 72 bytes) y
 **409** (username o email repetidos).
 
@@ -147,8 +150,42 @@ así que no se pueden usar para registrar otra cuenta. El front debe cerrar la s
 
 | Estado | Método | Ruta | Rol | Body | Respuesta | Pantalla |
 |---|---|---|---|---|---|---|
-| ⬜ | GET | `/estadisticas/mias` | USER | – | `EstadisticasResponse` | U1, U8 |
+| ✅ | GET | `/estadisticas/mias?ultimas=&dias=&etiquetaId=` | USER | – | `EstadisticasResponse` | U1, U8 |
 | ✅ | GET | `/admin/resumen` | ADMIN | – | `AdminResumenResponse` | A1 |
+
+
+**Detalles de las estadísticas (HU-08)**
+
+Parámetros (todos opcionales):
+
+| Parámetro | Valores | Qué hace |
+|---|---|---|
+| `ultimas` | **10, 20 o 50** | Las N últimas realizaciones **finalizadas** |
+| `dias` | **7, 30, 90 o 365** | Las realizaciones de los últimos N días |
+| `etiquetaId` | id de etiqueta | Solo realizaciones de tests con esa etiqueta |
+
+- `ultimas` y `dias` **no se pueden usar a la vez** (400). Sin ninguno de los dos se usa `dias=30`. Cualquier otro valor da **400**.
+- La «ventana» son las realizaciones que se tienen en cuenta. Todo se calcula sobre ella, salvo `realizacionesEsteMes` y `testsPendientes`.
+
+Campos de `EstadisticasResponse`:
+
+| Campo | Tipo | Qué es |
+|---|---|---|
+| `totalRealizaciones` | number | Finalizadas de la ventana |
+| `realizacionesEnCurso` | number | `EN_CURSO` de la ventana (con `ultimas` siempre 0) |
+| `realizacionesEsteMes` | number | Empezadas este mes natural, de cualquier estado |
+| `notaMedia` | number | Sobre 10, 2 decimales |
+| `notaMediaAnterior` | number \| null | Nota media del periodo anterior de la misma duración. `null` con `ultimas` o si no hay datos |
+| `mejorNota` | number | Mejor nota de la ventana |
+| `mejorNotaTest` | string \| null | Test de la mejor nota. `null` si no hay realizaciones |
+| `aciertosTotales`, `fallosTotales`, `enBlancoTotales` | number | Suma de la ventana |
+| `tiempoMedioMinutos` | number | Duración media de las finalizadas, 1 decimal |
+| `evolucion` | `{ fecha, nota, testNombre }[]` | De la **más antigua a la más nueva** |
+| `porEtiqueta` | `{ etiqueta, realizaciones, notaMedia, porcentajeAciertos }[]` | En orden alfabético. Cada realización cuenta una vez en cada etiqueta de su test |
+| `testsAReforzar` | `{ testId, testNombre, intentos, notaMedia }[]` | Los 3 con la nota media más baja de la ventana |
+| `testsPendientes` | `TestResumenResponse[]` | Hasta 3 publicados sin aprobar (última nota < 5) o sin hacer. Llevan `favorito` y `numRealizaciones` |
+
+- Sin realizaciones finalizadas devuelve todo a 0 y las listas vacías (no da error).
 
 **Panel de administración (`GET /admin/resumen`, HU-13)**
 
@@ -173,11 +210,11 @@ así que no se pueden usar para registrar otra cuenta. El front debe cerrar la s
 
 | Estado | Método | Ruta | Rol | Body | Respuesta | Pantalla |
 |---|---|---|---|---|---|---|
-| ⬜ | GET | `/usuarios` | ADMIN | – | `PageResponse<UsuarioResponse>` | A14 |
-| ⬜ | GET | `/usuarios/{id}` | ADMIN | – | `UsuarioResponse` | A15 |
-| ⬜ | POST | `/usuarios` | ADMIN | `UsuarioRequest` | 201 `UsuarioResponse` | A16 |
-| ⬜ | PUT | `/usuarios/{id}` | ADMIN | `UsuarioRequest` | `UsuarioResponse` | A16 |
-| ⬜ | DELETE | `/usuarios/{id}` | ADMIN | – | 204 | A17 |
+| ✅ | GET | `/usuarios?q=&rol=` | ADMIN | – | `PageResponse<UsuarioResponse>`; `q` busca en username, nombre, apellidos y email sin distinguir mayúsculas ni tildes; `rol` = USER o ADMIN | A14 |
+| ✅ | GET | `/usuarios/{id}` | ADMIN | – | `UsuarioResponse` (404 si no existe) | A15 |
+| ✅ | POST | `/usuarios` | ADMIN | `UsuarioRequest` | 201 `UsuarioResponse` (400 sin username o sin contraseña; 409 si el username o el email ya existen) | A16 |
+| ✅ | PUT | `/usuarios/{id}` | ADMIN | `UsuarioRequest` | `UsuarioResponse` (password vacía = no se cambia; el username no se puede cambiar y se ignora; 409 si el email ya existe o si el admin se quita su rol o se desactiva) | A16 |
+| ✅ | DELETE | `/usuarios/{id}` | ADMIN | – | 204 (409 si es uno mismo o si tiene realizaciones: entonces, desactivarlo con el PUT) | A17 |
 
 ## Reglas de negocio que hay que decidir al implementar
 
@@ -189,3 +226,4 @@ así que no se pueden usar para registrar otra cuenta. El front debe cerrar la s
    Nota = `max(0, obtenida) / máxima * 10`, redondeada a 2 decimales.
   Una realización ajena o un test sin publicar dan 404.
 - **Baja de cuenta (U10)**: decidido en la HU-03 → `activo = false` (borrado lógico). Ver `DELETE /auth/me`.
+- **Borrar un usuario (A17)**: decidido en la HU-09 → 409 si es uno mismo o si tiene realizaciones (para quitarle el acceso, `activo = false`); si no, se borran sus favoritos y sus tests se quedan sin autor.
