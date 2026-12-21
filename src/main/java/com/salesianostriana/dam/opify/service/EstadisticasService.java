@@ -12,6 +12,7 @@ import com.salesianostriana.dam.opify.model.Realizacion;
 import com.salesianostriana.dam.opify.model.Test;
 import com.salesianostriana.dam.opify.model.Usuario;
 import com.salesianostriana.dam.opify.repository.EstadisticasRepository;
+import com.salesianostriana.dam.opify.repository.FavoritoRepository;
 import com.salesianostriana.dam.opify.repository.TestRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -28,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Function;
 
 /**
  * HU-08: estadísticas del usuario actual para el panel de inicio (U1) y la pantalla U8.
@@ -51,6 +53,7 @@ public class EstadisticasService {
 
     private final EstadisticasRepository estadisticasRepository;
     private final TestRepository testRepository;
+    private final FavoritoRepository favoritoRepository;
     private final UsuarioActual usuarioActual;
 
     /**
@@ -66,7 +69,13 @@ public class EstadisticasService {
 
         List<Realizacion> todas = estadisticasRepository.findByUsuarioId(yo.getId());
         List<Test> publicados = testRepository.findAll().stream().filter(Test::isPublicado).toList();
-        return calcular(todas, publicados, ultimas, dias, etiquetaId, LocalDateTime.now());
+        // Favorito y nº de realizaciones de los tests publicados, en una consulta cada uno
+        List<Long> ids = publicados.stream().map(Test::getId).toList();
+        Set<Long> favoritos = favoritoRepository.findTestIdsFavoritos(yo.getId(), ids);
+        Map<Long, Long> realizaciones = testRepository.realizacionesPorTest(ids);
+        Function<Test, TestResumenResponse> aResumen = t -> TestResumenResponse.of(
+                t, favoritos.contains(t.getId()), realizaciones.getOrDefault(t.getId(), 0L));
+        return calcular(todas, publicados, aResumen, ultimas, dias, etiquetaId, LocalDateTime.now());
     }
 
     private static void validar(Integer ultimas, Integer dias) {
@@ -88,9 +97,11 @@ public class EstadisticasService {
     /**
      * @param todas      todas las realizaciones del usuario, de cualquier estado y fecha
      * @param publicados todos los tests publicados (para «Sigue practicando»)
+     * @param aResumen   cómo se convierte un test en su tarjeta (con favorito y nº de realizaciones)
      * @param ahora      el momento de la petición (se pasa de fuera para poder probarlo)
      */
     private static EstadisticasResponse calcular(List<Realizacion> todas, List<Test> publicados,
+                                                 Function<Test, TestResumenResponse> aResumen,
                                                  Integer ultimas, Integer dias, Long etiquetaId,
                                                  LocalDateTime ahora) {
         // 1. Solo las de la etiqueta pedida (si hay), de la más antigua a la más nueva
@@ -188,14 +199,15 @@ public class EstadisticasService {
                 evolucion,
                 barras,
                 aReforzar.stream().limit(MAX_TESTS).toList(),
-                pendientes(todas, publicados));
+                pendientes(todas, publicados, aResumen));
     }
 
     /**
      * «Sigue practicando»: tests publicados cuya última realización finalizada sacó menos de 5, o
      * que nunca se han hecho. Primero los que ya se intentaron (los de peor nota antes).
      */
-    private static List<TestResumenResponse> pendientes(List<Realizacion> todas, List<Test> publicados) {
+    private static List<TestResumenResponse> pendientes(List<Realizacion> todas, List<Test> publicados,
+                                                        Function<Test, TestResumenResponse> aResumen) {
         // Nota de la última vez que se hizo cada test (las más nuevas pisan a las más antiguas)
         Map<Long, Double> ultimaNota = new HashMap<>();
         todas.stream()
@@ -209,7 +221,7 @@ public class EstadisticasService {
                         .thenComparing(t -> ultimaNota.getOrDefault(t.getId(), 0.0))
                         .thenComparing(Test::getNombre))
                 .limit(MAX_TESTS)
-                .map(TestResumenResponse::of)
+                .map(aResumen)
                 .toList();
     }
 
