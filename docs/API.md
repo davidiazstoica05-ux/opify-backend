@@ -150,8 +150,42 @@ así que no se pueden usar para registrar otra cuenta. El front debe cerrar la s
 
 | Estado | Método | Ruta | Rol | Body | Respuesta | Pantalla |
 |---|---|---|---|---|---|---|
-| ⬜ | GET | `/estadisticas/mias` | USER | – | `EstadisticasResponse` | U1, U8 |
+| ✅ | GET | `/estadisticas/mias?ultimas=&dias=&etiquetaId=` | USER | – | `EstadisticasResponse` | U1, U8 |
 | ✅ | GET | `/admin/resumen` | ADMIN | – | `AdminResumenResponse` | A1 |
+
+
+**Detalles de las estadísticas (HU-08)**
+
+Parámetros (todos opcionales):
+
+| Parámetro | Valores | Qué hace |
+|---|---|---|
+| `ultimas` | **10, 20 o 50** | Las N últimas realizaciones **finalizadas** |
+| `dias` | **7, 30, 90 o 365** | Las realizaciones de los últimos N días |
+| `etiquetaId` | id de etiqueta | Solo realizaciones de tests con esa etiqueta |
+
+- `ultimas` y `dias` **no se pueden usar a la vez** (400). Sin ninguno de los dos se usa `dias=30`. Cualquier otro valor da **400**.
+- La «ventana» son las realizaciones que se tienen en cuenta. Todo se calcula sobre ella, salvo `realizacionesEsteMes` y `testsPendientes`.
+
+Campos de `EstadisticasResponse`:
+
+| Campo | Tipo | Qué es |
+|---|---|---|
+| `totalRealizaciones` | number | Finalizadas de la ventana |
+| `realizacionesEnCurso` | number | `EN_CURSO` de la ventana (con `ultimas` siempre 0) |
+| `realizacionesEsteMes` | number | Empezadas este mes natural, de cualquier estado |
+| `notaMedia` | number | Sobre 10, 2 decimales |
+| `notaMediaAnterior` | number \| null | Nota media del periodo anterior de la misma duración. `null` con `ultimas` o si no hay datos |
+| `mejorNota` | number | Mejor nota de la ventana |
+| `mejorNotaTest` | string \| null | Test de la mejor nota. `null` si no hay realizaciones |
+| `aciertosTotales`, `fallosTotales`, `enBlancoTotales` | number | Suma de la ventana |
+| `tiempoMedioMinutos` | number | Duración media de las finalizadas, 1 decimal |
+| `evolucion` | `{ fecha, nota, testNombre }[]` | De la **más antigua a la más nueva** |
+| `porEtiqueta` | `{ etiqueta, realizaciones, notaMedia, porcentajeAciertos }[]` | En orden alfabético. Cada realización cuenta una vez en cada etiqueta de su test |
+| `testsAReforzar` | `{ testId, testNombre, intentos, notaMedia }[]` | Los 3 con la nota media más baja de la ventana |
+| `testsPendientes` | `TestResumenResponse[]` | Hasta 3 publicados sin aprobar (última nota < 5) o sin hacer. Llevan `favorito` y `numRealizaciones` |
+
+- Sin realizaciones finalizadas devuelve todo a 0 y las listas vacías (no da error).
 
 **Panel de administración (`GET /admin/resumen`, HU-13)**
 
