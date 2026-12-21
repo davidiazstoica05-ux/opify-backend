@@ -24,9 +24,6 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
     boolean existsByEmail(String email);
 
-    /** ¿Lo usa OTRO usuario? Al editar, el username propio no cuenta como repetido. */
-    boolean existsByUsernameAndIdNot(String username, Long id);
-
         /**
      * A14: búsqueda en username, nombre, apellidos y email, sin distinguir mayúsculas
      * ni tildes (translate vale en H2 y PostgreSQL). Texto vacío = todos. rol null = todos.

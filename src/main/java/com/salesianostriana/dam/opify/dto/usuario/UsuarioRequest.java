@@ -8,12 +8,13 @@ import jakarta.validation.constraints.Size;
 
 /**
  * El ADMIN crea o edita un usuario (A16).
- * Al editar, password puede ir vacío para no cambiarla.
+ * Al editar, password puede ir vacío para no cambiarla y username se ignora (es el sub del JWT).
+ * Por eso username y password se exigen en el service al crear, no aquí.
  */
 public record UsuarioRequest(
         @NotBlank @Size(max = 60) String nombre,
         @NotBlank @Size(max = 100) String apellidos,
-        @NotBlank @Size(min = 3, max = 30) String username,
+        @Size(min = 3, max = 30) String username,
         @NotBlank @Email String email,
         @Size(min = 8, max = 64) String password,
         @NotNull Rol rol,

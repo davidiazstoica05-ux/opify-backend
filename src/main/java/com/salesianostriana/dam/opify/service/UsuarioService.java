@@ -52,6 +52,9 @@ public class UsuarioService {
         if (request.password() == null || request.password().isBlank()) {
             throw new PeticionIncorrectaException("La contraseña es obligatoria al crear un usuario");
         }
+        if (request.username() == null || request.username().isBlank()) {
+            throw new PeticionIncorrectaException("El nombre de usuario es obligatorio al crear un usuario");
+        }
         String username = request.username().strip();
         String email = request.email().strip();
         if (usuarioRepository.existsByUsername(username)) {
@@ -74,7 +77,8 @@ public class UsuarioService {
     }
 
     /**
-     * A16 (editar). Sin password (null o vacía) no se cambia.
+     * A16 (editar). Sin password (null o vacía) no se cambia. El username no se cambia nunca:
+     * es el sub del JWT (y la columna es updatable = false), así que se ignora el del request.
      * Un admin no puede quitarse a sí mismo el rol ADMIN ni desactivarse: se quedaría fuera.
      */
     @Transactional
@@ -85,18 +89,13 @@ public class UsuarioService {
             throw new ConflictoException("No puedes quitarte el rol de administrador ni desactivar tu propia cuenta");
         }
 
-        String username = request.username().strip();
         String email = request.email().strip();
-        if (usuarioRepository.existsByUsernameAndIdNot(username, id)) {
-            throw new ConflictoException("Ya existe un usuario con ese nombre de usuario");
-        }
         if (usuarioRepository.existsByEmailAndIdNot(email, id)) {
             throw new ConflictoException("Ya existe un usuario con ese email");
         }
 
         usuario.setNombre(request.nombre().strip());
         usuario.setApellidos(request.apellidos().strip());
-        usuario.setUsername(username);
         usuario.setEmail(email);
         usuario.setRol(request.rol());
         usuario.setActivo(request.activo());
