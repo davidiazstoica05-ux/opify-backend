@@ -12,6 +12,8 @@
   "preguntas": [
     {
       "clave": "ce-articulos",
+      "tema": "TEMA_1",
+      "etiquetas": ["Constitución"],
       "enunciado": "¿Cuántos artículos tiene la Constitución Española de 1978?",
       "explicacion": "La Constitución tiene 169 artículos, además de sus disposiciones adicionales, transitorias, derogatoria y final.",
       "opciones": ["139", "169", "196", "159"],
@@ -19,6 +21,8 @@
     },
     {
       "clave": "ce-referendum",
+      "tema": "TEMA_1",
+      "etiquetas": ["Constitución"],
       "enunciado": "¿En qué fecha se ratificó la Constitución Española en referéndum?",
       "explicacion": "Se ratificó en referéndum el 6 de diciembre de 1978. El Rey la sancionó el 27 de diciembre y se publicó en el BOE el 29 de diciembre.",
       "opciones": ["6 de diciembre de 1978", "27 de diciembre de 1978", "29 de diciembre de 1978", "31 de octubre de 1978"],
@@ -26,6 +30,8 @@
     },
     {
       "clave": "ce-forma-politica",
+      "tema": "TEMA_1",
+      "etiquetas": ["Constitución"],
       "enunciado": "Según el artículo 1.3 de la Constitución, la forma política del Estado español es:",
       "explicacion": "Artículo 1.3: la forma política del Estado español es la Monarquía parlamentaria.",
       "opciones": ["La República federal", "La Monarquía parlamentaria", "La Monarquía constitucional absoluta", "El Estado autonómico"],
@@ -33,6 +39,8 @@
     },
     {
       "clave": "ce-mayoria-edad",
+      "tema": "TEMA_1",
+      "etiquetas": ["Constitución"],
       "enunciado": "Según el artículo 12 de la Constitución, los españoles son mayores de edad a los:",
       "explicacion": "Artículo 12: los españoles son mayores de edad a los dieciocho años.",
       "opciones": ["16 años", "18 años", "21 años", "17 años"],
@@ -40,6 +48,8 @@
     },
     {
       "clave": "ce-cortes",
+      "tema": "TEMA_1",
+      "etiquetas": ["Constitución"],
       "enunciado": "Las Cortes Generales están formadas por:",
       "explicacion": "Artículo 66.1: las Cortes Generales representan al pueblo español y están formadas por el Congreso de los Diputados y el Senado.",
       "opciones": ["El Congreso de los Diputados y el Senado", "El Congreso, el Senado y el Gobierno", "El Congreso y el Consejo de Estado", "El Senado y el Tribunal Constitucional"],
@@ -47,6 +57,8 @@
     },
     {
       "clave": "ce-congreso-mandato",
+      "tema": "TEMA_1",
+      "etiquetas": ["Constitución"],
       "enunciado": "¿Por cuántos años es elegido el Congreso de los Diputados?",
       "explicacion": "Artículo 68.4: el Congreso es elegido por cuatro años.",
       "opciones": ["2 años", "4 años", "5 años", "6 años"],
@@ -54,6 +66,8 @@
     },
     {
       "clave": "ce-detencion",
+      "tema": "TEMA_1",
+      "etiquetas": ["Constitución"],
       "enunciado": "Según el artículo 17.2 de la Constitución, la detención preventiva no podrá durar más de:",
       "explicacion": "Artículo 17.2: en el plazo máximo de setenta y dos horas el detenido deberá ser puesto en libertad o a disposición de la autoridad judicial.",
       "opciones": ["24 horas", "48 horas", "72 horas", "96 horas"],
@@ -61,6 +75,8 @@
     },
     {
       "clave": "ce-tribunal-constitucional",
+      "tema": "TEMA_1",
+      "etiquetas": ["Constitución"],
       "enunciado": "¿Cuántos miembros componen el Tribunal Constitucional?",
       "explicacion": "Artículo 159.1: el Tribunal Constitucional se compone de 12 miembros nombrados por el Rey.",
       "opciones": ["9", "10", "12", "15"],
@@ -68,6 +84,8 @@
     },
     {
       "clave": "ce-defensor-pueblo",
+      "tema": "TEMA_1",
+      "etiquetas": ["Constitución"],
       "enunciado": "Según el artículo 54 de la Constitución, el Defensor del Pueblo es:",
       "explicacion": "Artículo 54: el Defensor del Pueblo es alto comisionado de las Cortes Generales, designado por ellas para la defensa de los derechos del Título I.",
       "opciones": ["Alto comisionado de las Cortes Generales", "Un órgano dependiente del Gobierno", "Un miembro del Consejo General del Poder Judicial", "Un delegado del Rey"],
@@ -75,6 +93,8 @@
     },
     {
       "clave": "ce-titulo-viii",
+      "tema": "TEMA_2",
+      "etiquetas": ["Constitución"],
       "enunciado": "¿Qué regula el Título VIII de la Constitución?",
       "explicacion": "El Título VIII regula la organización territorial del Estado. La Corona es el Título II, las Cortes Generales el III y el Tribunal Constitucional el IX.",
       "opciones": ["La Corona", "Las Cortes Generales", "La organización territorial del Estado", "El Tribunal Constitucional"],
@@ -82,6 +102,8 @@
     },
     {
       "clave": "ea-norma",
+      "tema": "TEMA_3",
+      "etiquetas": ["Estatuto de Andalucía"],
       "enunciado": "¿Qué norma aprueba el vigente Estatuto de Autonomía para Andalucía?",
       "explicacion": "El Estatuto vigente es la reforma aprobada por la Ley Orgánica 2/2007, de 19 de marzo. El primer Estatuto fue la Ley Orgánica 6/1981, de 30 de diciembre.",
       "opciones": ["Ley Orgánica 6/1981, de 30 de diciembre", "Ley Orgánica 2/2007, de 19 de marzo", "Ley 2/2007, de 19 de marzo", "Ley Orgánica 2/2007, de 28 de febrero"],
@@ -89,6 +111,8 @@
     },
     {
       "clave": "ea-capital",
+      "tema": "TEMA_3",
+      "etiquetas": ["Estatuto de Andalucía"],
       "enunciado": "Según el Estatuto de Autonomía, la capital de Andalucía es:",
       "explicacion": "Artículo 4: la capital es Sevilla, sede del Parlamento, de la Presidencia de la Junta y del Consejo de Gobierno.",
       "opciones": ["Granada", "Sevilla", "Córdoba", "Málaga"],
@@ -96,6 +120,8 @@
     },
     {
       "clave": "ea-tsja",
+      "tema": "TEMA_4",
+      "etiquetas": ["Estatuto de Andalucía"],
       "enunciado": "¿Dónde tiene su sede el Tribunal Superior de Justicia de Andalucía?",
       "explicacion": "Artículo 4: la sede del Tribunal Superior de Justicia es Granada, sin perjuicio de que algunas Salas se ubiquen en otras ciudades.",
       "opciones": ["Sevilla", "Málaga", "Granada", "Córdoba"],
@@ -103,6 +129,8 @@
     },
     {
       "clave": "ea-dia",
+      "tema": "TEMA_3",
+      "etiquetas": ["Estatuto de Andalucía"],
       "enunciado": "Según el Estatuto, el Día de Andalucía es el:",
       "explicacion": "Artículo 3: el día de Andalucía es el 28 de febrero.",
       "opciones": ["28 de febrero", "4 de diciembre", "19 de marzo", "12 de octubre"],
@@ -110,6 +138,8 @@
     },
     {
       "clave": "ea-bandera",
+      "tema": "TEMA_3",
+      "etiquetas": ["Estatuto de Andalucía"],
       "enunciado": "La bandera de Andalucía está formada por:",
       "explicacion": "Artículo 3.1: tres franjas horizontales, verde, blanca y verde, de igual anchura, tal como se aprobó en la Asamblea de Ronda de 1918.",
       "opciones": ["Tres franjas horizontales verde, blanca y verde de igual anchura", "Dos franjas horizontales, verde y blanca", "Tres franjas verticales verde, blanca y verde", "Una franja blanca con el escudo de Andalucía en el centro"],
@@ -117,6 +147,8 @@
     },
     {
       "clave": "ea-parlamento",
+      "tema": "TEMA_4",
+      "etiquetas": ["Estatuto de Andalucía"],
       "enunciado": "El Parlamento de Andalucía está compuesto por un mínimo de:",
       "explicacion": "Artículo 101: el Parlamento está compuesto por un mínimo de 109 Diputados y Diputadas.",
       "opciones": ["90 diputados", "100 diputados", "109 diputados", "120 diputados"],
@@ -124,6 +156,8 @@
     },
     {
       "clave": "ea-junta",
+      "tema": "TEMA_4",
+      "etiquetas": ["Estatuto de Andalucía"],
       "enunciado": "La Junta de Andalucía está integrada por:",
       "explicacion": "Artículo 99: la Junta de Andalucía está integrada por el Parlamento, la Presidencia de la Junta y el Consejo de Gobierno.",
       "opciones": ["El Parlamento, la Presidencia de la Junta y el Consejo de Gobierno", "El Parlamento y el Consejo de Gobierno", "La Presidencia, el Consejo de Gobierno y el Tribunal Superior de Justicia", "El Consejo de Gobierno y el Defensor del Pueblo Andaluz"],
@@ -131,6 +165,8 @@
     },
     {
       "clave": "ea-mandato",
+      "tema": "TEMA_4",
+      "etiquetas": ["Estatuto de Andalucía"],
       "enunciado": "¿Por cuántos años es elegido el Parlamento de Andalucía?",
       "explicacion": "Artículo 101: el Parlamento es elegido por cuatro años.",
       "opciones": ["3 años", "4 años", "5 años", "6 años"],
@@ -138,6 +174,8 @@
     },
     {
       "clave": "ea-presidente",
+      "tema": "TEMA_4",
+      "etiquetas": ["Estatuto de Andalucía"],
       "enunciado": "El Presidente de la Junta de Andalucía es elegido por:",
       "explicacion": "El Parlamento elige al Presidente de entre sus miembros, y después lo nombra el Rey.",
       "opciones": ["Los ciudadanos, en votación directa", "El Parlamento, de entre sus miembros", "El Consejo de Gobierno", "El Rey, a propuesta del Gobierno de España"],
@@ -145,6 +183,8 @@
     },
     {
       "clave": "lp-plazo-supletorio",
+      "tema": "TEMA_8",
+      "etiquetas": ["Procedimiento administrativo"],
       "enunciado": "Según la Ley 39/2015, si la norma reguladora del procedimiento no fija el plazo máximo para resolver, este será de:",
       "explicacion": "Artículo 21.3: cuando las normas reguladoras no fijen el plazo máximo, este será de tres meses.",
       "opciones": ["Un mes", "Tres meses", "Seis meses", "Un año"],
@@ -152,6 +192,8 @@
     },
     {
       "clave": "lp-plazo-maximo",
+      "tema": "TEMA_8",
+      "etiquetas": ["Procedimiento administrativo"],
       "enunciado": "El plazo máximo para resolver que puede fijar una norma reguladora no puede exceder de (salvo ley o Derecho de la Unión Europea):",
       "explicacion": "Artículo 21.2: el plazo no podrá exceder de seis meses, salvo que una norma con rango de ley o el Derecho de la Unión Europea establezcan uno mayor.",
       "opciones": ["Tres meses", "Seis meses", "Nueve meses", "Doce meses"],
@@ -159,6 +201,8 @@
     },
     {
       "clave": "lp-alzada",
+      "tema": "TEMA_8",
+      "etiquetas": ["Procedimiento administrativo"],
       "enunciado": "Si el acto es expreso, ¿cuál es el plazo para interponer el recurso de alzada?",
       "explicacion": "Artículo 122.1: el plazo del recurso de alzada contra un acto expreso es de un mes.",
       "opciones": ["Diez días", "Un mes", "Dos meses", "Tres meses"],
@@ -166,6 +210,8 @@
     },
     {
       "clave": "lp-reposicion",
+      "tema": "TEMA_8",
+      "etiquetas": ["Procedimiento administrativo"],
       "enunciado": "Si el acto es expreso, ¿cuál es el plazo para interponer el recurso potestativo de reposición?",
       "explicacion": "Artículo 124.1: el plazo del recurso de reposición contra un acto expreso es de un mes.",
       "opciones": ["Quince días", "Un mes", "Dos meses", "Tres meses"],
@@ -173,6 +219,8 @@
     },
     {
       "clave": "lp-revision",
+      "tema": "TEMA_8",
+      "etiquetas": ["Procedimiento administrativo"],
       "enunciado": "Cuando se basa en un error de hecho que resulte de los documentos del expediente, el recurso extraordinario de revisión se interpone en el plazo de:",
       "explicacion": "Artículo 125.2: en la causa a) el plazo es de cuatro años desde la notificación de la resolución impugnada; en las demás, tres meses.",
       "opciones": ["Tres meses", "Un año", "Cuatro años", "Cinco años"],
@@ -180,6 +228,8 @@
     },
     {
       "clave": "lp-dias-habiles",
+      "tema": "TEMA_8",
+      "etiquetas": ["Procedimiento administrativo"],
       "enunciado": "Según la Ley 39/2015, cuando los plazos se señalan por días, salvo que se diga otra cosa, se entiende que son:",
       "explicacion": "Artículo 30.2: los plazos por días son hábiles, y se excluyen los sábados, los domingos y los festivos.",
       "opciones": ["Naturales", "Hábiles, excluyendo sábados, domingos y festivos", "Hábiles, excluyendo solo domingos y festivos", "Naturales, excluyendo los festivos"],
@@ -187,6 +237,8 @@
     },
     {
       "clave": "lp-notificacion-rechazada",
+      "tema": "TEMA_8",
+      "etiquetas": ["Procedimiento administrativo"],
       "enunciado": "Una notificación electrónica se entiende rechazada si, desde su puesta a disposición, transcurren sin acceder a su contenido:",
       "explicacion": "Artículo 43.2: se entiende rechazada cuando hayan transcurrido diez días naturales desde la puesta a disposición sin que se acceda a su contenido.",
       "opciones": ["Cinco días hábiles", "Diez días hábiles", "Diez días naturales", "Quince días naturales"],
@@ -194,6 +246,8 @@
     },
     {
       "clave": "lp-obligados-electronica",
+      "tema": "TEMA_8",
+      "etiquetas": ["Procedimiento administrativo"],
       "enunciado": "¿Quiénes están obligados a relacionarse electrónicamente con las Administraciones Públicas?",
       "explicacion": "Artículo 14.2: entre otros, están obligadas las personas jurídicas. Las personas físicas pueden elegir, salvo excepciones.",
       "opciones": ["Todas las personas físicas mayores de edad", "Las personas jurídicas", "Solo los funcionarios públicos", "Nadie: siempre es voluntario"],
@@ -201,6 +255,8 @@
     },
     {
       "clave": "lp-silencio",
+      "tema": "TEMA_8",
+      "etiquetas": ["Procedimiento administrativo"],
       "enunciado": "En los procedimientos iniciados a solicitud del interesado, ¿qué efecto tiene, como regla general, el silencio administrativo?",
       "explicacion": "Artículo 24.1: como regla general, el vencimiento del plazo sin resolución expresa permite entender estimada la solicitud.",
       "opciones": ["Desestimatorio", "Estimatorio", "No produce ningún efecto", "La nulidad del procedimiento"],
@@ -208,6 +264,8 @@
     },
     {
       "clave": "lp-subsanacion",
+      "tema": "TEMA_8",
+      "etiquetas": ["Procedimiento administrativo"],
       "enunciado": "Si una solicitud no reúne los requisitos, ¿qué plazo tiene el interesado para subsanarla?",
       "explicacion": "Artículo 68.1: se requiere al interesado para que la subsane en un plazo de diez días.",
       "opciones": ["Cinco días", "Diez días", "Quince días", "Un mes"],
@@ -215,6 +273,8 @@
     },
     {
       "clave": "lp-nulidad",
+      "tema": "TEMA_8",
+      "etiquetas": ["Procedimiento administrativo"],
       "enunciado": "Los actos dictados por un órgano manifiestamente incompetente por razón de la materia o del territorio son:",
       "explicacion": "Artículo 47.1.b): son nulos de pleno derecho.",
       "opciones": ["Anulables", "Nulos de pleno derecho", "Válidos si se convalidan", "Irregularidades no invalidantes"],
@@ -222,6 +282,8 @@
     },
     {
       "clave": "eb-norma",
+      "tema": "TEMA_9",
+      "etiquetas": ["Empleo público"],
       "enunciado": "¿Qué norma aprueba el texto refundido de la Ley del Estatuto Básico del Empleado Público?",
       "explicacion": "El texto refundido se aprobó por el Real Decreto Legislativo 5/2015, de 30 de octubre.",
       "opciones": ["Ley 7/2007, de 12 de abril", "Real Decreto Legislativo 5/2015, de 30 de octubre", "Ley 39/2015, de 1 de octubre", "Real Decreto Legislativo 2/2015, de 23 de octubre"],
@@ -229,6 +291,8 @@
     },
     {
       "clave": "eb-edad",
+      "tema": "TEMA_9",
+      "etiquetas": ["Empleo público"],
       "enunciado": "Según el Estatuto Básico del Empleado Público, ¿qué edad mínima hay que tener para acceder al empleo público?",
       "explicacion": "Artículo 56.1.c): tener cumplidos dieciséis años y no exceder, en su caso, de la edad máxima de jubilación forzosa.",
       "opciones": ["14 años", "16 años", "18 años", "21 años"],

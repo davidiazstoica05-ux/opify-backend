@@ -6,6 +6,7 @@ import com.salesianostriana.dam.opify.error.ConflictoException;
 import com.salesianostriana.dam.opify.error.EntidadNoEncontradaException;
 import com.salesianostriana.dam.opify.model.Etiqueta;
 import com.salesianostriana.dam.opify.repository.EtiquetaRepository;
+import com.salesianostriana.dam.opify.repository.PreguntaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -18,6 +19,7 @@ import java.util.List;
 public class EtiquetaService {
 
     private final EtiquetaRepository etiquetaRepository;
+    private final PreguntaRepository preguntaRepository;
 
     @Transactional(readOnly = true)
     public List<EtiquetaResponse> findAll() {
@@ -67,6 +69,11 @@ public class EtiquetaService {
         // 409 en vez del 500 que daría la clave ajena de la tabla test_etiqueta
         if (!etiqueta.getTests().isEmpty()) {
             throw new ConflictoException("No se puede borrar una etiqueta que está en algún test");
+        }
+
+        // #37: lo mismo con la tabla pregunta_etiqueta
+        if (preguntaRepository.existsByEtiquetasId(id)) {
+            throw new ConflictoException("No se puede borrar una etiqueta que está en alguna pregunta");
         }
 
         etiquetaRepository.delete(etiqueta);
