@@ -1,5 +1,6 @@
 package com.salesianostriana.dam.opify.repository;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -19,6 +20,6 @@ public interface PreguntaRepository extends JpaRepository<Pregunta, Long>, JpaSp
     @Query("select p from Pregunta p where p.id = :id")
     Optional<Pregunta> findConOpcionesById(Long id);
 
-    /** Para no borrar una etiqueta que usa alguna pregunta (daría 500 por la clave ajena). */
-    boolean existsByEtiquetasId(Long etiquetaId);
+    /** Para quitar una etiqueta de sus preguntas antes de borrarla. */
+    List<Pregunta> findByEtiquetasId(Long etiquetaId);
 }

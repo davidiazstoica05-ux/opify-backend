@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -66,15 +67,10 @@ public class EtiquetaService {
     public void eliminar(Long id) {
         Etiqueta etiqueta = buscarPorId(id);
 
-        // 409 en vez del 500 que daría la clave ajena de la tabla test_etiqueta
-        if (!etiqueta.getTests().isEmpty()) {
-            throw new ConflictoException("No se puede borrar una etiqueta que está en algún test");
-        }
-
-        // #37: lo mismo con la tabla pregunta_etiqueta
-        if (preguntaRepository.existsByEtiquetasId(id)) {
-            throw new ConflictoException("No se puede borrar una etiqueta que está en alguna pregunta");
-        }
+        // Primero se quita de donde esté: si no, la clave ajena impediría borrarla.
+        // Set.copyOf porque removeEtiqueta modifica la colección que estamos recorriendo.
+        Set.copyOf(etiqueta.getTests()).forEach(test -> test.removeEtiqueta(etiqueta));
+        preguntaRepository.findByEtiquetasId(id).forEach(p -> p.getEtiquetas().remove(etiqueta));
 
         etiquetaRepository.delete(etiqueta);
     }

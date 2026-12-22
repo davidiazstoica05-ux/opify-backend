@@ -153,7 +153,7 @@ El temario es fijo (enum `Tema`, del `TEMA_1` al `TEMA_10`): no tiene CRUD.
 | ✅ | GET | `/etiquetas` | autenticado | – | `EtiquetaResponse[]` | A10, filtros |
 | ✅ | POST | `/etiquetas` | ADMIN | `EtiquetaRequest` | 201 `EtiquetaResponse` (409 si el nombre ya existe) | A10 |
 | ✅ | PUT | `/etiquetas/{id}` | ADMIN | `EtiquetaRequest` | `EtiquetaResponse` (409 si otra etiqueta ya tiene ese nombre) | A10 |
-| ✅ | DELETE | `/etiquetas/{id}` | ADMIN | – | 204 (409 si está en algún test o en alguna pregunta) | A11 |
+| ✅ | DELETE | `/etiquetas/{id}` | ADMIN | – | 204 (se quita de los tests y preguntas que la tengan, que no se borran) | A11 |
 
 ## Realizaciones
 
@@ -265,7 +265,7 @@ Campos de `EstadisticasResponse`:
 
 - **Borrar un test con realizaciones**: ¿se impide (409) o se borran en cascada? Hoy la FK lo impide.
 - **Borrar una pregunta que está en algún test**: propuesta → 409 (`TestPreguntaRepository.existsByPreguntaId`).
-- **Etiquetas**: el nombre es único sin distinguir mayúsculas. Una etiqueta que está en algún test no se puede borrar (409).
+- **Etiquetas**: el nombre es único sin distinguir mayúsculas. Al borrar una etiqueta en uso, sus tests y preguntas solo la pierden.
 - **Corrección**: una pregunta es correcta si el conjunto marcado es exactamente el de correctas.
   Fallo = ha marcado opciones pero no exactamente las correctas → resta `puntuacion * penalizacionFallo.factor`. En blanco = 0.
    Nota = `max(0, obtenida) / máxima * 10`, redondeada a 2 decimales.
