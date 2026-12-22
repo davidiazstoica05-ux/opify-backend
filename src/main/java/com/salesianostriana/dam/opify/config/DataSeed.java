@@ -20,6 +20,7 @@ import com.salesianostriana.dam.opify.model.Pregunta;
 import com.salesianostriana.dam.opify.model.Realizacion;
 import com.salesianostriana.dam.opify.model.RespuestaUsuario;
 import com.salesianostriana.dam.opify.model.Rol;
+import com.salesianostriana.dam.opify.model.Tema;
 import com.salesianostriana.dam.opify.model.Test;
 import com.salesianostriana.dam.opify.model.Usuario;
 import com.salesianostriana.dam.opify.repository.EtiquetaRepository;
@@ -29,6 +30,7 @@ import com.salesianostriana.dam.opify.repository.RealizacionRepository;
 import com.salesianostriana.dam.opify.repository.TestRepository;
 import com.salesianostriana.dam.opify.repository.UsuarioRepository;
 
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -55,6 +57,7 @@ public class DataSeed implements ApplicationRunner {
     private final RealizacionRepository realizacionRepository;
     private final FavoritoRepository favoritoRepository;
     private final PasswordEncoder passwordEncoder;
+    private final EntityManager entityManager;
 
     @Override
     @Transactional
@@ -79,29 +82,29 @@ public class DataSeed implements ApplicationRunner {
         Etiqueta estatuto = etiqueta("Estatuto de Andalucía", ColorEtiqueta.GRIS);
 
         // ---------- Banco de preguntas ----------
-        Pregunta p1 = pregunta("¿En qué año se aprobó la Constitución Española vigente?",
+        Pregunta p1 = pregunta(Tema.TEMA_1, "¿En qué año se aprobó la Constitución Española vigente?",
                 "Fue ratificada en referéndum el 6 de diciembre de 1978.",
                 "1976", false, "1977", false, "1978", true, "1981", false);
-        Pregunta p2 = pregunta("¿Cuántos artículos tiene la Constitución Española?",
+        Pregunta p2 = pregunta(Tema.TEMA_1, "¿Cuántos artículos tiene la Constitución Española?",
                 "169 artículos, además de disposiciones adicionales, transitorias, derogatoria y final.",
                 "159", false, "169", true, "179", false, "189", false);
-        Pregunta p3 = pregunta("¿Qué título de la Constitución Española regula la Corona?",
+        Pregunta p3 = pregunta(Tema.TEMA_1, "¿Qué título de la Constitución Española regula la Corona?",
                 "El Título II (arts. 56 a 65).",
                 "Título Preliminar", false, "Título I", false, "Título II", true, "Título III", false);
-        Pregunta p4 = pregunta("¿Qué artículo de la Constitución reconoce el derecho a la educación?",
+        Pregunta p4 = pregunta(Tema.TEMA_1, "¿Qué artículo de la Constitución reconoce el derecho a la educación?",
                 null,
                 "Artículo 14", false, "Artículo 20", false, "Artículo 27", true, "Artículo 33", false);
-        Pregunta p5 = pregunta("¿En qué año se aprobó el Estatuto de Autonomía de Andalucía vigente?",
+        Pregunta p5 = pregunta(Tema.TEMA_3, "¿En qué año se aprobó el Estatuto de Autonomía de Andalucía vigente?",
                 "Ley Orgánica 2/2007, de 19 de marzo.",
                 "1981", false, "1997", false, "2007", true, "2011", false);
-        Pregunta p6 = pregunta("¿Cuántas provincias tiene Andalucía?",
+        Pregunta p6 = pregunta(Tema.TEMA_3, "¿Cuántas provincias tiene Andalucía?",
                 null,
                 "6", false, "7", false, "8", true, "9", false);
-        Pregunta p7 = pregunta("Señala las instituciones que forman parte de la Junta de Andalucía:",
+        Pregunta p7 = pregunta(Tema.TEMA_4, "Señala las instituciones que forman parte de la Junta de Andalucía:",
                 "La Junta la integran el Parlamento, la Presidencia y el Consejo de Gobierno (art. 99 EAA).",
                 "El Parlamento de Andalucía", true, "La Presidencia de la Junta", true,
                 "El Consejo de Gobierno", true, "El Tribunal Superior de Justicia", false);
-        Pregunta p8 = pregunta("¿Dónde tiene su sede el Parlamento de Andalucía?",
+        Pregunta p8 = pregunta(Tema.TEMA_4, "¿Dónde tiene su sede el Parlamento de Andalucía?",
                 null,
                 "Granada", false, "Sevilla", true, "Córdoba", false, "Málaga", false);
 
@@ -207,9 +210,60 @@ public class DataSeed implements ApplicationRunner {
         realizacionSinRespuestas(lucia, t1, EstadoRealizacion.FINALIZADA, 2, 10, 4, 0, 0);
         realizacionSinRespuestas(lucia, t2, EstadoRealizacion.FINALIZADA, 5, 5, 2, 1, 1);
 
+        // ---------- #37 (David): búsqueda avanzada del banco de preguntas ----------
+        // Etiquetas de las preguntas y 3 preguntas huérfanas (en ningún test) para probar cada filtro:
+        //  - tema: TEMA_1 tiene 4 (p1-p4); TEMA_10 solo p11 (para ver que el orden por tema va por número).
+        //  - tipo: múltiples p7 y p10; el resto, únicas.
+        //  - estado/minUsos: p1, p3, p5 y p7 están en 2 tests; p9, p10 y p11, en ninguno.
+        //  - fechas: p1-p4 hace 60 días, p5-p6 hace 15, p7-p8 hace 5 y p9-p11 hoy (al final del método).
+        etiquetar(p1, constitucion, facil);
+        etiquetar(p2, constitucion, facil);
+        etiquetar(p3, constitucion, medio);
+        etiquetar(p4, constitucion);
+        etiquetar(p5, estatuto, facil);
+        etiquetar(p6, estatuto, facil);
+        etiquetar(p7, estatuto, dificil);
+        etiquetar(p8, estatuto);
+        Pregunta p9 = pregunta(Tema.TEMA_8,
+                "Si la norma del procedimiento no fija un plazo, ¿cuál es el plazo máximo para resolver y notificar?",
+                "Artículo 21.3 de la Ley 39/2015: tres meses.",
+                "Un mes", false, "Tres meses", true, "Seis meses", false, "Un año", false);
+        etiquetar(p9, medio);
+        Pregunta p10 = pregunta(Tema.TEMA_6,
+                "Señala cuáles son instituciones de la Unión Europea:",
+                "El Consejo de Europa no es una institución de la UE: es otra organización internacional.",
+                "El Parlamento Europeo", true, "La Comisión Europea", true,
+                "El Consejo Europeo", true, "El Consejo de Europa", false);
+        etiquetar(p10, dificil);
+        pregunta(Tema.TEMA_10,
+                "¿Qué ley regula la promoción de la igualdad de género en Andalucía?",
+                null,
+                "Ley 12/2007, de 26 de noviembre", true, "Ley Orgánica 3/2007, de 22 de marzo", false,
+                "Ley 13/2007, de 26 de noviembre", false, "Ley 9/2007, de 22 de octubre", false);
+
         log.info("DataSeed: {} usuarios, {} etiquetas, {} preguntas, {} tests, {} realizaciones, {} favoritos",
                 usuarioRepository.count(), etiquetaRepository.count(), preguntaRepository.count(),
                 testRepository.count(), realizacionRepository.count(), favoritoRepository.count());
+
+        // #37 (David): fechas de actualización variadas. @UpdateTimestamp pisa lo que se ponga en el
+        // builder, así que se cambian con un update JPQL, que no pasa por la entidad.
+        fechaActualizacion(60, p1, p2, p3, p4);
+        fechaActualizacion(15, p5, p6);
+        fechaActualizacion(5, p7, p8);
+    }
+
+    /** #37 (David): asigna etiquetas a una pregunta ya guardada (se guarda al terminar la transacción). */
+    private void etiquetar(Pregunta pregunta, Etiqueta... etiquetas) {
+        pregunta.getEtiquetas().addAll(java.util.List.of(etiquetas));
+    }
+
+    /** #37 (David): pone la fecha de actualización de hace "diasAtras" días a esas preguntas. */
+    private void fechaActualizacion(int diasAtras, Pregunta... preguntas) {
+        entityManager.flush();
+        entityManager.createQuery("update Pregunta p set p.fechaActualizacion = :fecha where p in :preguntas")
+                .setParameter("fecha", LocalDateTime.now().minusDays(diasAtras))
+                .setParameter("preguntas", java.util.List.of(preguntas))
+                .executeUpdate();
     }
 
     private Etiqueta etiqueta(String nombre, ColorEtiqueta color) {
@@ -237,8 +291,8 @@ public class DataSeed implements ApplicationRunner {
     }
 
     /** Recibe pares (texto, esCorrecta) para no escribir 4 builders por pregunta. */
-    private Pregunta pregunta(String enunciado, String explicacion, Object... textoYCorrecta) {
-        Pregunta p = Pregunta.builder().enunciado(enunciado).explicacion(explicacion).build();
+    private Pregunta pregunta(Tema tema, String enunciado, String explicacion, Object... textoYCorrecta) {
+        Pregunta p = Pregunta.builder().tema(tema).enunciado(enunciado).explicacion(explicacion).build();
         for (int i = 0; i < textoYCorrecta.length; i += 2) {
             p.addOpcion(Opcion.builder()
                     .texto((String) textoYCorrecta[i])
