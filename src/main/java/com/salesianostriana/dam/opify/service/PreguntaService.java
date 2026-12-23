@@ -69,15 +69,14 @@ public class PreguntaService {
 
     private void validarFiltro(PreguntaFiltro filtro) {
         if (filtro.desde() != null && filtro.hasta() != null && filtro.desde().isAfter(filtro.hasta())) {
-            throw new PeticionIncorrectaException("La fecha 'desde' no puede ser posterior a 'hasta'");
+            throw new PeticionIncorrectaException("error.pregunta.fechas-invertidas");
         }
     }
 
     private Sort validarOrden(Sort sort) {
         for (Sort.Order o : sort) {
             if (!CAMPOS_ORDEN.contains(o.getProperty())) {
-                throw new PeticionIncorrectaException("No se puede ordenar por '" + o.getProperty()
-                        + "'. Campos permitidos: fechaActualizacion, enunciado, vecesUsada, tema");
+                throw new PeticionIncorrectaException("error.pregunta.orden-no-permitido", o.getProperty());
             }
         }
         return sort.isSorted() ? sort : Sort.by(Sort.Direction.DESC, "fechaActualizacion");
@@ -130,7 +129,7 @@ public class PreguntaService {
         boolean hayCorrecta = request.opciones().stream().anyMatch(OpcionRequest::correcta);
 
         if (!hayCorrecta) {
-            throw new PeticionIncorrectaException("La pregunta debe tener al menos una opción correcta");
+            throw new PeticionIncorrectaException("error.pregunta.sin-opcion-correcta");
         }
     }
 
@@ -142,7 +141,7 @@ public class PreguntaService {
         Set<Long> distintas = new HashSet<>(ids);
         List<Etiqueta> etiquetas = etiquetaRepository.findAllById(distintas);
         if (etiquetas.size() != distintas.size()) {
-            throw new PeticionIncorrectaException("Alguna de las etiquetas no existe");
+            throw new PeticionIncorrectaException("error.etiqueta.alguna-no-existe");
         }
         return new HashSet<>(etiquetas);
     }
@@ -152,7 +151,7 @@ public class PreguntaService {
         Pregunta pregunta = buscarPorId(id);
 
         if (respuestaUsuarioRepository.existsByPreguntaId(id)) {
-            throw new ConflictoException("No se puede editar una pregunta que ya han contestado");
+            throw new ConflictoException("error.pregunta.editar-contestada");
         }
         validarOpciones(request);
 
@@ -188,11 +187,11 @@ public class PreguntaService {
 
         // Se comprueba antes de borrar para devolver 409 en vez del 500 de la clave ajena
         if (testPreguntaRepository.existsByPreguntaId(id)) {
-            throw new ConflictoException("No se puede borrar una pregunta que está en algún test");
+            throw new ConflictoException("error.pregunta.borrar-en-test");
         }
 
         if (respuestaUsuarioRepository.existsByPreguntaId(id)) {
-            throw new ConflictoException("No se puede borrar una pregunta que ya han contestado");
+            throw new ConflictoException("error.pregunta.borrar-contestada");
         }
 
         // Las opciones se borran en cascada (CascadeType.ALL + orphanRemoval) y las filas de

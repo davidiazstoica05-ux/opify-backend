@@ -42,10 +42,10 @@ public class AuthService {
     public UsuarioResponse registrar(RegisterRequest request) {
         validarPasswordNueva(request.password(), request.verifyPassword());
         if (usuarioRepository.existsByUsername(request.username())) {
-            throw new ConflictoException("Ya existe un usuario con ese nombre de usuario");
+            throw new ConflictoException("error.usuario.username-repetido");
         }
         if (usuarioRepository.existsByEmail(request.email())) {
-            throw new ConflictoException("Ya existe un usuario con ese email");
+            throw new ConflictoException("error.usuario.email-repetido");
         }
 
         Usuario usuario = usuarioRepository.save(Usuario.builder()
@@ -88,7 +88,7 @@ public class AuthService {
     public void cambiarPassword(ChangePasswordRequest request) {
         Usuario usuario = usuarioActual.get();
         if (!passwordEncoder.matches(request.oldPassword(), usuario.getPassword())) {
-            throw new PeticionIncorrectaException("La contraseña actual no es correcta");
+            throw new PeticionIncorrectaException("error.password.actual-incorrecta");
         }
         validarPasswordNueva(request.newPassword(), request.verifyNewPassword());
         usuario.setPassword(passwordEncoder.encode(request.newPassword()));
@@ -96,10 +96,10 @@ public class AuthService {
 
     private void validarPasswordNueva(String password, String repetida) {
         if (!password.equals(repetida)) {
-            throw new PeticionIncorrectaException("Las contraseñas no coinciden");
+            throw new PeticionIncorrectaException("error.password.no-coinciden");
         }
         if (password.getBytes(StandardCharsets.UTF_8).length > MAX_BYTES_PASSWORD) {
-            throw new PeticionIncorrectaException("La contraseña es demasiado larga");
+            throw new PeticionIncorrectaException("error.password.demasiado-larga");
         }
     }
 }

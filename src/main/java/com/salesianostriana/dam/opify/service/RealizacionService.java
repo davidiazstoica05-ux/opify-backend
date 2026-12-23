@@ -40,7 +40,7 @@ public class RealizacionService {
     public RealizacionDetalleResponse finalizar(Long id, FinalizarRealizacionRequest request) {
         Realizacion r = buscar(id, false);
         if (r.getEstado() == EstadoRealizacion.FINALIZADA)
-            throw new ConflictoException("La realización ya está finalizada");
+            throw new ConflictoException("error.realizacion.ya-finalizada");
 
         // De la lista del body a preguntaId -> opciones marcadas (null = en blanco)
         Map<Long, Set<Long>> marcadas = new HashMap<>();

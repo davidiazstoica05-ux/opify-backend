@@ -6,5 +6,5 @@ import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 public record FinalizarRealizacionRequest(
-        @NotNull List<@Valid RespuestaUsuarioRequest> respuestas
+        @NotNull(message = "{validacion.obligatorio}") List<@Valid RespuestaUsuarioRequest> respuestas
 ) {}

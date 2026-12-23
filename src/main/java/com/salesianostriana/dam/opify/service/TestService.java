@@ -99,8 +99,7 @@ public class TestService {
         Test test = testRepository.findDetalleById(id)
                 .orElseThrow(() -> new EntidadNoEncontradaException("test", id));
         if (cambiaCorreccion(test, request) && realizacionRepository.existsByTestId(id)) {
-            throw new ConflictoException(
-                    "El test ya se ha realizado: solo se puede cambiar el nombre, la descripción, las etiquetas y si está publicado");
+            throw new ConflictoException("error.test.ya-realizado-editar");
         }
         aplicar(test, request);
         test.setFechaActualizacion(LocalDateTime.now());
@@ -118,7 +117,7 @@ public class TestService {
         Test test = testRepository.findById(id)
                 .orElseThrow(() -> new EntidadNoEncontradaException("test", id));
         if (realizacionRepository.existsByTestId(id)) {
-            throw new ConflictoException("No se puede borrar un test que ya se ha realizado: despublícalo");
+            throw new ConflictoException("error.test.ya-realizado-borrar");
         }
         favoritoRepository.deleteByTestId(id);
         testRepository.delete(test);
@@ -139,7 +138,7 @@ public class TestService {
     private void aplicarEtiquetas(Test test, Set<Long> etiquetaIds) {
         List<Etiqueta> etiquetas = etiquetaRepository.findAllById(etiquetaIds);
         if (etiquetas.size() != etiquetaIds.size()) {
-            throw new PeticionIncorrectaException("Alguna de las etiquetas no existe");
+            throw new PeticionIncorrectaException("error.etiqueta.alguna-no-existe");
         }
         test.getEtiquetas().clear();
         test.getEtiquetas().addAll(etiquetas);
@@ -153,12 +152,12 @@ public class TestService {
     private void aplicarPreguntas(Test test, List<TestPreguntaRequest> peticion) {
         List<Long> ids = peticion.stream().map(TestPreguntaRequest::preguntaId).toList();
         if (new HashSet<>(ids).size() != ids.size()) {
-            throw new PeticionIncorrectaException("Una pregunta no puede estar dos veces en el mismo test");
+            throw new PeticionIncorrectaException("error.test.pregunta-repetida");
         }
         Map<Long, Pregunta> delBanco = preguntaRepository.findAllById(ids).stream()
                 .collect(Collectors.toMap(Pregunta::getId, p -> p));
         if (delBanco.size() != ids.size()) {
-            throw new PeticionIncorrectaException("Alguna de las preguntas no existe en el banco");
+            throw new PeticionIncorrectaException("error.test.pregunta-no-existe");
         }
 
         Map<Long, TestPregunta> actuales = test.getPreguntas().stream()
