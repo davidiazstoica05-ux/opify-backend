@@ -27,6 +27,7 @@ import java.util.List;
  * subconsultas (EXISTS o COUNT correlacionado) y no con JOIN: un JOIN repetiría la pregunta
  * una vez por fila relacionada y rompería el total de la paginación.
  */
+// Parcialmente con IA by David
 public final class PreguntaSpecs {
 
     private static final String CON_TILDE = "áéíóúàèìòùü";

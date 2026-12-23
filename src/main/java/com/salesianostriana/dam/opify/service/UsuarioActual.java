@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
  * SecurityContext y aquí se vuelve a leer de la BD, para devolver una entidad
  * gestionada por JPA dentro de la transacción de quien la pide.
  */
+// Hecho a mano by David
 @Service
 @RequiredArgsConstructor
 public class UsuarioActual {
@@ -32,6 +33,7 @@ public class UsuarioActual {
      *
      * @throws EntidadNoEncontradaException (404) si el usuario no existe
      */
+    // Parcialmente con IA by David
     public Usuario get() {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
         return usuarioRepository.findByUsername(username)
