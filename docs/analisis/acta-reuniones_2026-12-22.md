@@ -39,7 +39,7 @@ El orden del día, el desarrollo y los acuerdos recogen las dos sesiones en conj
 
 ### Desarrollo
 
-- **Modelo de datos:** se analizaron las entidades principales, sus atributos y las relaciones necesarias para cubrir los requisitos del guion.
+- **Modelo de datos:** se analizaron las entidades principales, sus atributos y las relaciones necesarias para cubrir los requisitos del guion y se propusieron algunas más
 - **Paleta:** con apoyo de herramientas de IA, el equipo acordó inspirarse en los colores de la Junta de Andalucía (verdes institucionales con blancos y grises neutros) por su claridad y contraste.
 - **Prototipo:** se trató la relación entre las entidades y las pantallas de Figma. La primera versión del prototipo se había creado ese mismo día con Claude, a partir de los requisitos y las entidades que aportó el equipo.
 - **Repositorios:** se decidió crear los repositorios con un proyecto base mínimo, para que cada miembro pudiera trabajar lo más aislado posible del resto. También se definió la estructura de carpetas necesaria para la evaluación.
