@@ -32,13 +32,16 @@ public interface RealizacionRepository extends JpaRepository<Realizacion, Long> 
 
     // ---- HU-13: panel de administración (A1) ----
 
+    // Parcialmente con IA by David
     long countByFechaInicioGreaterThanEqual(LocalDateTime desde);
 
     /** null si no hay ninguna realización que cumpla el filtro. */
+    // Parcialmente con IA by David
     @Query("select avg(r.nota) from Realizacion r where r.estado = :estado and r.fechaInicio >= :desde")
     Double notaMediaDesde(EstadoRealizacion estado, LocalDateTime desde);
 
     /** Solo devuelve los días con alguna realización: los huecos los rellena el service. */
+    // Parcialmente con IA by David
     @Query("""
             select new com.salesianostriana.dam.opify.dto.estadisticas.AdminResumenResponse$RealizacionesDia(
                 cast(r.fechaInicio as LocalDate), count(r))
@@ -49,6 +52,7 @@ public interface RealizacionRepository extends JpaRepository<Realizacion, Long> 
     List<RealizacionesDia> contarPorDiaDesde(LocalDateTime desde);
 
     /** Cuántos se devuelven lo decide el Pageable. A igualdad de total, primero el test más antiguo. */
+    // Parcialmente con IA by David
     @Query("""
             select new com.salesianostriana.dam.opify.dto.estadisticas.AdminResumenResponse$TestMasRealizado(
                 t.id, t.nombre, count(r))

@@ -41,12 +41,15 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
             """)
     Page<Usuario> buscar(String texto, Rol rol, Pageable pageable);
 
+    // Parcialmente con IA by David
     /** ¿Lo usa OTRO usuario? Al editar el perfil, el email propio no cuenta como repetido. */
     boolean existsByEmailAndIdNot(String email, Long id);
 
     // ---- HU-13: panel de administración (A1) ----
+    // Parcialmente con IA by David
 
     long countByFechaAltaGreaterThanEqual(LocalDateTime desde);
+    // Parcialmente con IA by David
 
     List<Usuario> findTop3ByOrderByFechaAltaDescIdDesc();
 }

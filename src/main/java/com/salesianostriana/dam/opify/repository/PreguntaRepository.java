@@ -14,6 +14,7 @@ import com.salesianostriana.dam.opify.model.Pregunta;
  * #37: JpaSpecificationExecutor da findAll(Specification, Pageable) para la búsqueda
  * avanzada del banco (los filtros están en PreguntaSpecs).
  */
+// Parcialmente con IA by David
 public interface PreguntaRepository extends JpaRepository<Pregunta, Long>, JpaSpecificationExecutor<Pregunta> {
 
     @EntityGraph("Pregunta.conOpciones")
