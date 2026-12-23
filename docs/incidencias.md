@@ -16,6 +16,15 @@ a punto de los repositorios y el reparto de las issues, pensado para que el equi
 Se buscaba que cada miembro trabajara en su rama de la forma más aislada posible. De este modo se reduce el riesgo
 de conflictos y la dependencia de otros compañeros para empezar una issue nueva.
 
+## Uso de la IA en el código
+
+La mayoría del código ha sido generado por IA, asumiendo nosotros la responsabilidad del diseño y de las decisiones.
+
+En algunas partes del código encontrarás estos comentarios:
+
+- `// Parcialmente con IA`
+- `// Hecho a mano`
+
 ## Dónde ver cómo hemos trabajado
 
 La mejor forma de ver cómo hemos trabajado es consultar:
