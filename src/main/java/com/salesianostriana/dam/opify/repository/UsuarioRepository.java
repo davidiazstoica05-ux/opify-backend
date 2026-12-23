@@ -1,17 +1,16 @@
 package com.salesianostriana.dam.opify.repository;
 
-import com.salesianostriana.dam.opify.model.Rol;
-import com.salesianostriana.dam.opify.model.Usuario;
-import org.springframework.data.jpa.repository.JpaRepository;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-import com.salesianostriana.dam.opify.model.Rol;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+
+import com.salesianostriana.dam.opify.model.Rol;
+import com.salesianostriana.dam.opify.model.Usuario;
 
 public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
@@ -41,15 +40,15 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
             """)
     Page<Usuario> buscar(String texto, Rol rol, Pageable pageable);
 
-    // Parcialmente con IA by David
     /** ¿Lo usa OTRO usuario? Al editar el perfil, el email propio no cuenta como repetido. */
+    // Parcialmente con IA by David
     boolean existsByEmailAndIdNot(String email, Long id);
 
     // ---- HU-13: panel de administración (A1) ----
-    // Parcialmente con IA by David
 
+    // Parcialmente con IA by David
     long countByFechaAltaGreaterThanEqual(LocalDateTime desde);
-    // Parcialmente con IA by David
 
+    // Parcialmente con IA by David
     List<Usuario> findTop3ByOrderByFechaAltaDescIdDesc();
 }
