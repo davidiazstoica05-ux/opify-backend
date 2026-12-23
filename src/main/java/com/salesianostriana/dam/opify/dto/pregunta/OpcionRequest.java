@@ -4,6 +4,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public record OpcionRequest(
-        @NotBlank @Size(max = 500) String texto,
+        @NotBlank(message = "{validacion.obligatorio}") @Size(max = 500, message = "{validacion.tamano.max}") String texto,
         boolean correcta
 ) {}

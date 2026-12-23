@@ -2,6 +2,7 @@ package com.salesianostriana.dam.opify.service;
 
 import com.salesianostriana.dam.opify.dto.common.PageResponse;
 import com.salesianostriana.dam.opify.dto.realizacion.RealizacionResumenResponse;
+import com.salesianostriana.dam.opify.error.AccesoProhibidoException;
 import com.salesianostriana.dam.opify.error.EntidadNoEncontradaException;
 import com.salesianostriana.dam.opify.model.Realizacion;
 import com.salesianostriana.dam.opify.model.Rol;
@@ -10,10 +11,8 @@ import com.salesianostriana.dam.opify.repository.RealizacionRepository;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -47,7 +46,7 @@ public class RealizacionHistorialService {
      * U7 y A13: borra una realización. Puede hacerlo su dueño o un ADMIN.
      *
      * @throws EntidadNoEncontradaException (404) si no existe
-     * @throws ResponseStatusException       (403) si es de otro usuario y quien pregunta no es ADMIN
+     * @throws AccesoProhibidoException     (403) si es de otro usuario y quien pregunta no es ADMIN
      */
     @Transactional
     public void borrar(Long id) {
@@ -59,9 +58,8 @@ public class RealizacionHistorialService {
         boolean esDueno = realizacion.getUsuario().getId().equals(yo.getId());
 
         if (!esAdmin && !esDueno) {
-            // ResponseStatusException ya sale como Problem Details (lo gestiona Spring), así que no hace
-            // falta tocar GlobalExceptionHandler, que es común a todas las HU.
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No puedes borrar una realización de otro usuario");
+            // 403 con el texto en messages.properties: lo resuelve GlobalExceptionHandler
+            throw new AccesoProhibidoException("error.realizacion.borrar-ajena");
         }
         realizacionRepository.delete(realizacion);
     }

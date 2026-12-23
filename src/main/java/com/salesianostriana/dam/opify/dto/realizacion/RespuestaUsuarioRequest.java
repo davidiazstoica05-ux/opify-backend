@@ -6,6 +6,6 @@ import java.util.Set;
 
 /** Lo que el usuario marcó en una pregunta. Conjunto vacío = en blanco. */
 public record RespuestaUsuarioRequest(
-        @NotNull Long preguntaId,
+        @NotNull(message = "{validacion.obligatorio}") Long preguntaId,
         Set<Long> opcionIds
 ) {}

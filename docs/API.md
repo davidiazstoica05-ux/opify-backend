@@ -92,14 +92,59 @@ así que no se pueden usar para registrar otra cuenta. El front debe cerrar la s
 
 | Estado | Método | Ruta | Rol | Body | Respuesta | Pantalla |
 |---|---|---|---|---|---|---|
-| ✅ | GET | `/preguntas` | ADMIN | – | `PageResponse<PreguntaResponse>` | A6 |
+| ✅ | GET | `/preguntas?texto=&tema=&etiquetas=&tipo=&estado=&minUsos=&desde=&hasta=` | ADMIN | – | `PageResponse<PreguntaResponse>`; filtros opcionales y combinables (tabla de abajo). Sin filtros, `totalElements` es el total del banco | A6 |
 | ✅ | GET | `/preguntas/{id}` | ADMIN | – | `PreguntaResponse` | A7 |
-| ✅ | POST | `/preguntas` | ADMIN | `PreguntaRequest` | 201 `PreguntaResponse` (400 si ninguna opción es correcta) | A8 |
-| ✅ | PUT | `/preguntas/{id}` | ADMIN | `PreguntaRequest` | `PreguntaResponse` (409 si ya se ha contestado) | A8 |
+| ✅ | POST | `/preguntas` | ADMIN | `PreguntaRequest` | 201 `PreguntaResponse` (400 si ninguna opción es correcta, falta el tema o alguna etiqueta no existe) | A8 |
+| ✅ | PUT | `/preguntas/{id}` | ADMIN | `PreguntaRequest` | `PreguntaResponse` (mismos 400; 409 si ya se ha contestado) | A8 |
 | ✅ | DELETE | `/preguntas/{id}` | ADMIN | – | 204 (409 si está en algún test o si ya se ha contestado) | A9 |
 
 > Ojo con los nombres: `Opcion` es cada una de las alternativas (A, B, C, D) de una pregunta.
 > Lo que contesta el usuario es `RespuestaUsuario`.
+
+### Búsqueda avanzada del banco (#37, pantallas A6b–A6e)
+
+| Parámetro | Ejemplo | Condición |
+|---|---|---|
+| `texto` | `texto=constitucion` | el enunciado lo contiene, sin distinguir mayúsculas ni tildes |
+| `tema` | `tema=TEMA_5` | código del tema (ver `GET /temas`) |
+| `etiquetas` | `etiquetas=1,4` | ids de etiqueta; la pregunta tiene **alguna** de ellas (OR) |
+| `tipo` | `tipo=MULTIPLE` | `UNICA` (1 opción correcta) o `MULTIPLE` (más de 1) |
+| `estado` | `estado=HUERFANA` | `USADA` (está en algún test) o `HUERFANA` (en ninguno) |
+| `minUsos` | `minUsos=2` | está en N tests o más (≥ 0) |
+| `desde`, `hasta` | `desde=2026-12-01&hasta=2026-12-21` | fecha de actualización (`yyyy-MM-dd`), las dos incluidas |
+| `sort` | `sort=vecesUsada,desc` | `fechaActualizacion` (por defecto, desc), `enunciado`, `vecesUsada` o `tema` (por número) |
+| `page`, `size` | `page=0&size=10` | `size` máximo 50 |
+
+Errores 400 (Problem Details): `sort` por otro campo, `desde` posterior a `hasta`, `minUsos` negativo,
+o `tema` / `tipo` / `estado` / fecha mal escritos (estos dos últimos con la lista `errores`).
+Una combinación sin resultados no es un error: 200 con `content` vacío (A6c).
+
+**`PreguntaResponse`**
+
+```json
+{
+  "id": 1, "enunciado": "...", "explicacion": "...",
+  "tema": { "codigo": "TEMA_1", "numero": 1, "nombre": "La Constitución Española de 1978" },
+  "etiquetas": [{ "id": 5, "nombre": "Constitución", "color": "TURQUESA" }],
+  "tipo": "UNICA", "multiple": false,
+  "vecesUsada": 2,
+  "fechaActualizacion": "2026-12-21T18:30:38.123",
+  "opciones": [{ "id": 10, "orden": 1, "texto": "...", "correcta": false }]
+}
+```
+
+`multiple` se mantiene por compatibilidad; dice lo mismo que `tipo`. `vecesUsada` = en cuántos tests está.
+
+**`PreguntaRequest`**: `enunciado`, `explicacion`, `tema` (obligatorio, código del tema),
+`etiquetaIds` (opcional; vacío o ausente = sin etiquetas) y `opciones` (mínimo 2, al menos 1 correcta).
+
+## Temas
+
+| Estado | Método | Ruta | Rol | Body | Respuesta | Pantalla |
+|---|---|---|---|---|---|---|
+| ✅ | GET | `/temas` | autenticado | – | `TemaResponse[]` (`codigo`, `numero`, `nombre`), ordenados por número | A6, A8 |
+
+El temario es fijo (enum `Tema`, del `TEMA_1` al `TEMA_10`): no tiene CRUD.
 
 ## Etiquetas
 
@@ -108,7 +153,7 @@ así que no se pueden usar para registrar otra cuenta. El front debe cerrar la s
 | ✅ | GET | `/etiquetas` | autenticado | – | `EtiquetaResponse[]` | A10, filtros |
 | ✅ | POST | `/etiquetas` | ADMIN | `EtiquetaRequest` | 201 `EtiquetaResponse` (409 si el nombre ya existe) | A10 |
 | ✅ | PUT | `/etiquetas/{id}` | ADMIN | `EtiquetaRequest` | `EtiquetaResponse` (409 si otra etiqueta ya tiene ese nombre) | A10 |
-| ✅ | DELETE | `/etiquetas/{id}` | ADMIN | – | 204 (409 si está en algún test) | A11 |
+| ✅ | DELETE | `/etiquetas/{id}` | ADMIN | – | 204 (se quita de los tests y preguntas que la tengan, que no se borran) | A11 |
 
 ## Realizaciones
 
@@ -220,7 +265,7 @@ Campos de `EstadisticasResponse`:
 
 - **Borrar un test con realizaciones**: ¿se impide (409) o se borran en cascada? Hoy la FK lo impide.
 - **Borrar una pregunta que está en algún test**: propuesta → 409 (`TestPreguntaRepository.existsByPreguntaId`).
-- **Etiquetas**: el nombre es único sin distinguir mayúsculas. Una etiqueta que está en algún test no se puede borrar (409).
+- **Etiquetas**: el nombre es único sin distinguir mayúsculas. Al borrar una etiqueta en uso, sus tests y preguntas solo la pierden.
 - **Corrección**: una pregunta es correcta si el conjunto marcado es exactamente el de correctas.
   Fallo = ha marcado opciones pero no exactamente las correctas → resta `puntuacion * penalizacionFallo.factor`. En blanco = 0.
    Nota = `max(0, obtenida) / máxima * 10`, redondeada a 2 decimales.

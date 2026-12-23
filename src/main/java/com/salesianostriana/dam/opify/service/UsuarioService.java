@@ -50,18 +50,18 @@ public class UsuarioService {
     @Transactional
     public UsuarioResponse crear(UsuarioRequest request) {
         if (request.password() == null || request.password().isBlank()) {
-            throw new PeticionIncorrectaException("La contraseña es obligatoria al crear un usuario");
+            throw new PeticionIncorrectaException("error.usuario.password-obligatoria");
         }
         if (request.username() == null || request.username().isBlank()) {
-            throw new PeticionIncorrectaException("El nombre de usuario es obligatorio al crear un usuario");
+            throw new PeticionIncorrectaException("error.usuario.username-obligatorio");
         }
         String username = request.username().strip();
         String email = request.email().strip();
         if (usuarioRepository.existsByUsername(username)) {
-            throw new ConflictoException("Ya existe un usuario con ese nombre de usuario");
+            throw new ConflictoException("error.usuario.username-repetido");
         }
         if (usuarioRepository.existsByEmail(email)) {
-            throw new ConflictoException("Ya existe un usuario con ese email");
+            throw new ConflictoException("error.usuario.email-repetido");
         }
 
         Usuario usuario = Usuario.builder()
@@ -86,12 +86,12 @@ public class UsuarioService {
         Usuario usuario = buscar(id);
         boolean esUnoMismo = usuario.getId().equals(usuarioActual.get().getId());
         if (esUnoMismo && (request.rol() != Rol.ADMIN || !request.activo())) {
-            throw new ConflictoException("No puedes quitarte el rol de administrador ni desactivar tu propia cuenta");
+            throw new ConflictoException("error.usuario.cambio-propio");
         }
 
         String email = request.email().strip();
         if (usuarioRepository.existsByEmailAndIdNot(email, id)) {
-            throw new ConflictoException("Ya existe un usuario con ese email");
+            throw new ConflictoException("error.usuario.email-repetido");
         }
 
         usuario.setNombre(request.nombre().strip());
@@ -117,10 +117,10 @@ public class UsuarioService {
     public void eliminar(Long id) {
         Usuario usuario = buscar(id);
         if (usuario.getId().equals(usuarioActual.get().getId())) {
-            throw new ConflictoException("Un administrador no puede borrarse a sí mismo");
+            throw new ConflictoException("error.usuario.borrarse-a-si-mismo");
         }
         if (realizacionRepository.existsByUsuarioId(id)) {
-            throw new ConflictoException("El usuario tiene realizaciones: desactívalo en vez de borrarlo");
+            throw new ConflictoException("error.usuario.con-realizaciones");
         }
         favoritoRepository.deleteByUsuarioId(id);
         testRepository.quitarAutor(id);

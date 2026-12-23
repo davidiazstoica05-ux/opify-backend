@@ -9,11 +9,11 @@ import java.util.Set;
 
 /** Crear o editar un test (A4). Las preguntas se mandan como ids del banco + puntuación. */
 public record TestRequest(
-        @NotBlank @Size(max = 120) String nombre,
-        @Size(max = 1000) String descripcion,
-        @Positive Integer tiempoLimiteMin,
-        @NotNull PenalizacionFallo penalizacionFallo,
+        @NotBlank(message = "{validacion.obligatorio}") @Size(max = 120, message = "{validacion.tamano.max}") String nombre,
+        @Size(max = 1000, message = "{validacion.tamano.max}") String descripcion,
+        @Positive(message = "{validacion.positivo}") Integer tiempoLimiteMin,
+        @NotNull(message = "{validacion.obligatorio}") PenalizacionFallo penalizacionFallo,
         boolean publicado,
         Set<Long> etiquetaIds,
-        @NotEmpty List<@Valid TestPreguntaRequest> preguntas
+        @NotEmpty(message = "{validacion.lista.no-vacia}") List<@Valid TestPreguntaRequest> preguntas
 ) {}

@@ -1,5 +1,7 @@
 package com.salesianostriana.dam.opify.error;
 
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.*;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -28,25 +30,45 @@ import java.util.Map;
  *
  * Para un error nuevo: crea su excepción en este paquete y añade aquí su @ExceptionHandler
  * con el mismo método problema(...). Así toda la API responde con el mismo formato.
+ *
+ * Los textos NO están aquí: están en messages.properties. Este es el único sitio que convierte
+ * una clave (error.usuario.email-repetido) en su texto, con el MessageSource que Spring Boot crea
+ * al encontrar ese archivo. Los servicios solo lanzan la excepción con la clave.
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final String BASE_TYPE = "https://opify.dam/errores/";
 
+    private final MessageSource mensajes;
+
+    public GlobalExceptionHandler(MessageSource mensajes) {
+        this.mensajes = mensajes;
+    }
+
     @ExceptionHandler(EntidadNoEncontradaException.class)
     public ProblemDetail handleNoEncontrada(EntidadNoEncontradaException ex) {
-        return problema(HttpStatus.NOT_FOUND, "Entidad no encontrada", ex.getMessage(), "no-encontrada");
+        return problema(HttpStatus.NOT_FOUND, "error.titulo.no-encontrada", texto(ex), "no-encontrada");
     }
 
     @ExceptionHandler(ConflictoException.class)
     public ProblemDetail handleConflicto(ConflictoException ex) {
-        return problema(HttpStatus.CONFLICT, "Conflicto con datos existentes", ex.getMessage(), "conflicto");
+        return problema(HttpStatus.CONFLICT, "error.titulo.conflicto", texto(ex), "conflicto");
     }
 
     @ExceptionHandler(PeticionIncorrectaException.class)
     public ProblemDetail handlePeticionIncorrecta(PeticionIncorrectaException ex) {
-        return problema(HttpStatus.BAD_REQUEST, "Petición incorrecta", ex.getMessage(), "peticion-incorrecta");
+        return problema(HttpStatus.BAD_REQUEST, "error.titulo.peticion-incorrecta", texto(ex), "peticion-incorrecta");
+    }
+
+    /**
+     * 403 de una regla de negocio (p. ej. borrar una realización de otro usuario).
+     * Mantiene el formato que tenía cuando era un ResponseStatusException: type about:blank
+     * y el title estándar de HTTP ("Forbidden"); solo el detalle sale de messages.properties.
+     */
+    @ExceptionHandler(AccesoProhibidoException.class)
+    public ProblemDetail handleAccesoProhibido(AccesoProhibidoException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, texto(ex));
     }
 
     /**
@@ -65,8 +87,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
      */
     @ExceptionHandler({BadCredentialsException.class, DisabledException.class})
     public ProblemDetail handleLoginFallido(AuthenticationException ex) {
-        return problema(HttpStatus.UNAUTHORIZED, "No autenticado",
-                "Usuario o contraseña incorrectos", "credenciales-incorrectas");
+        return problema(HttpStatus.UNAUTHORIZED, "error.titulo.no-autenticado",
+                texto("error.auth.credenciales-incorrectas"), "credenciales-incorrectas");
     }
 
     /**
@@ -79,36 +101,56 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         if (auth == null || auth instanceof AnonymousAuthenticationToken) {
             return noAutenticado();
         }
-        return problema(HttpStatus.FORBIDDEN, "Acceso denegado",
-                "No tienes permiso para realizar esta acción", "sin-permiso");
+        return problema(HttpStatus.FORBIDDEN, "error.titulo.sin-permiso",
+                texto("error.auth.sin-permiso"), "sin-permiso");
     }
 
     private ProblemDetail noAutenticado() {
-        return problema(HttpStatus.UNAUTHORIZED, "No autenticado",
-                "Necesitas iniciar sesión para acceder a este recurso", "no-autenticado");
+        return problema(HttpStatus.UNAUTHORIZED, "error.titulo.no-autenticado",
+                texto("error.auth.no-autenticado"), "no-autenticado");
     }
 
-    /** Errores de @Valid: añadimos la lista de campos que fallan para que el front los pinte. */
+    /**
+     * Errores de @Valid: añadimos la lista de campos que fallan para que el front los pinte.
+     * El mensaje de cada campo ya viene resuelto: Bean Validation busca el message = "{clave}"
+     * de la anotación en messages.properties y rellena {min}, {max}... antes de llegar aquí.
+     */
     @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex,
                                                                   HttpHeaders headers,
                                                                   HttpStatusCode status,
                                                                   WebRequest request) {
-        ProblemDetail pd = problema(HttpStatus.BAD_REQUEST, "Datos no válidos",
-                "Hay campos con errores de validación", "validacion");
+        ProblemDetail pd = problema(HttpStatus.BAD_REQUEST, "error.titulo.validacion",
+                texto("error.validacion.detalle"), "validacion");
+        String valorNoValido = texto("error.validacion.valor-no-valido");
         List<Map<String, Object>> errores = ex.getBindingResult().getFieldErrors().stream()
                 .map(fe -> Map.<String, Object>of(
                         "campo", fe.getField(),
-                        "mensaje", fe.getDefaultMessage() != null ? fe.getDefaultMessage() : "valor no válido"))
+                        "mensaje", fe.getDefaultMessage() != null ? fe.getDefaultMessage() : valorNoValido))
                 .toList();
         pd.setProperty("errores", errores);
         return ResponseEntity.badRequest().body(pd);
     }
 
-    private ProblemDetail problema(HttpStatus status, String titulo, String detalle, String tipo) {
+    /** claveTitulo se resuelve aquí; detalle ya llega como texto (con texto(...)). */
+    private ProblemDetail problema(HttpStatus status, String claveTitulo, String detalle, String tipo) {
         ProblemDetail pd = ProblemDetail.forStatusAndDetail(status, detalle);
-        pd.setTitle(titulo);
+        pd.setTitle(texto(claveTitulo));
         pd.setType(URI.create(BASE_TYPE + tipo));
         return pd;
+    }
+
+    /** Texto de una de nuestras excepciones: su clave con sus argumentos. */
+    private String texto(ExcepcionConClave ex) {
+        return texto(ex.getClave(), ex.getArgumentos());
+    }
+
+    /**
+     * Busca la clave en messages.properties en el idioma de la petición (fijo a "es").
+     * Si la clave no existe, getMessage lanza NoSuchMessageException: preferimos que falle
+     * a enseñar un texto raro. MensajesPropertiesTests lo detecta antes, en el build.
+     */
+    private String texto(String clave, Object... argumentos) {
+        return mensajes.getMessage(clave, argumentos, LocaleContextHolder.getLocale());
     }
 }
