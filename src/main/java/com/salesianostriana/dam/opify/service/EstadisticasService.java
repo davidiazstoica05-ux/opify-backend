@@ -80,13 +80,13 @@ public class EstadisticasService {
 
     private static void validar(Integer ultimas, Integer dias) {
         if (ultimas != null && dias != null) {
-            throw new PeticionIncorrectaException("Usa ultimas o dias, no los dos a la vez");
+            throw new PeticionIncorrectaException("error.estadisticas.ultimas-y-dias");
         }
         if (ultimas != null && !ULTIMAS_PERMITIDAS.contains(ultimas)) {
-            throw new PeticionIncorrectaException("El parámetro ultimas debe ser 10, 20 o 50");
+            throw new PeticionIncorrectaException("error.estadisticas.ultimas-no-permitido");
         }
         if (dias != null && !DIAS_PERMITIDOS.contains(dias)) {
-            throw new PeticionIncorrectaException("El parámetro dias debe ser 7, 30, 90 o 365");
+            throw new PeticionIncorrectaException("error.estadisticas.dias-no-permitido");
         }
     }
 

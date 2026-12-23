@@ -37,7 +37,7 @@ public class EtiquetaService {
     @Transactional
     public EtiquetaResponse crear(EtiquetaRequest request) {
         if (etiquetaRepository.contarConNombre(request.nombre(), null) > 0) {
-            throw new ConflictoException("Ya existe una etiqueta con ese nombre");
+            throw new ConflictoException("error.etiqueta.nombre-repetido");
         }
 
         Etiqueta etiqueta = Etiqueta.builder()
@@ -53,7 +53,7 @@ public class EtiquetaService {
         Etiqueta etiqueta = buscarPorId(id);
 
         if (etiquetaRepository.contarConNombre(request.nombre(), id) > 0) {
-            throw new ConflictoException("Ya existe una etiqueta con ese nombre");
+            throw new ConflictoException("error.etiqueta.nombre-repetido");
         }
 
         // No hace falta save: la entidad está gestionada y los cambios se guardan al cerrar la transacción

@@ -21,7 +21,7 @@ public record PreguntaFiltro(
         List<Long> etiquetas,
         TipoPregunta tipo,
         EstadoPregunta estado,
-        @Min(0) Integer minUsos,
+        @Min(value = 0, message = "{validacion.minimo}") Integer minUsos,
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta
 ) {}

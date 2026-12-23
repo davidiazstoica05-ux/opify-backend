@@ -38,7 +38,7 @@ public class PerfilService {
 
         // Se comprueba con el email ya limpio, que es el que se va a guardar.
         if (usuarioRepository.existsByEmailAndIdNot(email, usuario.getId())) {
-            throw new ConflictoException("Ya existe un usuario con ese email");
+            throw new ConflictoException("error.usuario.email-repetido");
         }
 
         usuario.setNombre(nombre);

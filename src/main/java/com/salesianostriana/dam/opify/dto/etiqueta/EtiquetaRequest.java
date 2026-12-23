@@ -6,6 +6,6 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public record EtiquetaRequest(
-        @NotBlank @Size(max = 40) String nombre,
-        @NotNull ColorEtiqueta color
+        @NotBlank(message = "{validacion.obligatorio}") @Size(max = 40, message = "{validacion.tamano.max}") String nombre,
+        @NotNull(message = "{validacion.obligatorio}") ColorEtiqueta color
 ) {}

@@ -12,11 +12,11 @@ import jakarta.validation.constraints.Size;
  * Por eso username y password se exigen en el service al crear, no aquí.
  */
 public record UsuarioRequest(
-        @NotBlank @Size(max = 60) String nombre,
-        @NotBlank @Size(max = 100) String apellidos,
-        @Size(min = 3, max = 30) String username,
-        @NotBlank @Email String email,
-        @Size(min = 8, max = 64) String password,
-        @NotNull Rol rol,
+        @NotBlank(message = "{validacion.obligatorio}") @Size(max = 60, message = "{validacion.tamano.max}") String nombre,
+        @NotBlank(message = "{validacion.obligatorio}") @Size(max = 100, message = "{validacion.tamano.max}") String apellidos,
+        @Size(min = 3, max = 30, message = "{validacion.tamano.rango}") String username,
+        @NotBlank(message = "{validacion.obligatorio}") @Email(message = "{validacion.email}") String email,
+        @Size(min = 8, max = 64, message = "{validacion.tamano.rango}") String password,
+        @NotNull(message = "{validacion.obligatorio}") Rol rol,
         boolean activo
 ) {}

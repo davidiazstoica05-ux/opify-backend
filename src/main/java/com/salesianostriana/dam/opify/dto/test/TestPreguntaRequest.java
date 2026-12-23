@@ -5,6 +5,6 @@ import jakarta.validation.constraints.Positive;
 
 /** El orden lo da la posición en la lista. */
 public record TestPreguntaRequest(
-        @NotNull Long preguntaId,
-        @Positive double puntuacion
+        @NotNull(message = "{validacion.obligatorio}") Long preguntaId,
+        @Positive(message = "{validacion.positivo}") double puntuacion
 ) {}
