@@ -1,11 +1,11 @@
-# Inicio del proyecto y modelo de datos
+# Inicio del proyecto, modelo de datos y reparto de issues
 
 - **Alumno:** David Díaz
 - **Asistente:** Claude
-- **Fecha de la conversación:** 14/12/2026
+- **Fechas de la conversación:** 14/12/2026 y 15/12/2026
 - **Extracto preparado el:** 23/12/2026
 
-Selección de las partes de la conversación en las que se plantea el proyecto y se trabaja el modelo de datos. Los mensajes del alumno están tal como se escribieron. Se han omitido los avisos de progreso y las partes que tratan de otros temas.
+Selección de las partes de la conversación en las que se plantea el proyecto, se trabaja el modelo de datos y se reparten las issues. Los mensajes del alumno están tal como se escribieron. Se han omitido los avisos de progreso y las partes que tratan de otros temas.
 
 **Mensajes por voz y por escrito:** el alumno dictó algunos mensajes por micrófono y escribió otros con el teclado. Los dictados son más largos y conservan las muletillas, las repeticiones y algún error de la transcripción. En cada mensaje suyo se indica cuál es: 🎤 dictado por voz o ⌨️ escrito. La indicación se ha añadido al preparar este extracto.
 
@@ -15,12 +15,11 @@ El primer modelo de datos se trabajó con otra IA, desde una cuenta a la que el 
 
 ## 1. Planteamiento del proyecto y pantallas
 
-### 14/12/2026 12:09 · todos · ⌨️ escrito
+### 14/12/2026 12:09 · davi · ⌨️ escrito
 
 > Tomando el rol de un experto en diseñador de UI.
-> Para esta semana en clase nos han mandado a desarrollar un proyecto grupal entre 4 personas, en este momento estamos definiendo las pantallas.
+> Para esta semana en clase nos han mandado a desarrollar un proyecto grupal entre 4 personas, en este momento estamos definiendo las pantallas para luego dar paso a hacer el modelo de datos a partir del prototipo.
 > El guion del proyecto lo tienes adjuntado como contexto, de todas forma se te adjuntara también en este msj.
-> Adjunto tambien el UML del modelo de datos
 > Ten en cuenta que la aplicacion tiene que tener los cruds de todas las entidades y además tiene que tener roles de usuario, que serán admin y usuario por ahora.
 >
 > Te adjunto el enlace del proyecto en figma: https://www.figma.com/design/XH6v15L7CYZ5gbmsnN9ycG/opify?node-id=0-1
@@ -165,6 +164,184 @@ Yo **quitaría**: `JwtService`, `JwtAuthenticationFilter`, `AuthService`, `AuthC
 **Las excepciones:** las dejaría. El `GlobalExceptionHandler` con Problem Details es infraestructura común que usarán todas las issues, y si cada uno lo monta a su manera acabáis con cuatro formatos de error. Tienes razón en que harán falta más excepciones. La idea es que cada uno añada la suya en su issue siguiendo el mismo patrón.
 
 Cuando acabes de revisar el front, dime qué hago con cada punto y lo aplico todo en una rama con su PR, para que la revisen dos personas.
+
+## 5. Historias de usuario y reparto de las issues
+
+### 14/12/2026 18:21 · davi · ⌨️ escrito
+
+> Toma el rol de un teachleader.
+> Necesitamos crear las HU de usuarios para el trabajo, la idea es trabajar de forma vertical como viene explicado en el documento, de forma que todos toquemos backend y frontend.
+> Usaremos un panel kanban que apuntara a los dos repos, de esta forma llevaremos un control de lo que realizamos
+> Necesito que crees las tareas, en el cuerpo de cada tarea debe haber una checklist con las diferentes funciones a cumplir para terminar esa tarea (Tarjeta).
+> En el grupo somos 4 la tareas deben de ser divididas de forma equitativa y MUY IMPORTANTE debes de intentar sobre todo que las tareas de un compañero impidan que otro pueda avanzar en sus tareas, entiendo que habra casos en los que es imposbile, pero si puedes evitarlo mejor.
+> Puedes usar de ejemplo como se hizo para el proyecto del kilo.
+>
+> Los nombre de usuarios en git son para asignar tareas:
+> perezacmar25-cpu
+> raul2703
+> davidiazstoica05-ux (Yo)
+> y el del otro compañero llamado Javi que aún no tengo su username pero puedo asignarselas yo a el a mano sin problema
+>
+> Antes de crear las HU en git escribelas aqui, cuando te de el visto bueno lo pasas a git
+
+### 14/12/2026 18:22 · Claude
+
+Primero reviso el guion, el contrato de la API y las pantallas para trocear las HU en verticales con pocas dependencias.
+
+### 14/12/2026 18:25 · Claude
+
+Aquí tienes el borrador de las HU para que lo revises. Todavía no he creado nada en GitHub. Son 13 HU verticales (back + front) y una de cierre, repartidas en unos 16–18 puntos por persona. No tengo "el proyecto del kilo", así que he usado un formato estándar (historia + checklist Back/Front). Si quieres ese mismo formato, súbelo y lo adapto.
+
+#### Reglas para no bloquearnos
+1. **Seguridad abierta hasta HU-02.** `SecurityConfig` sigue en `permitAll` y solo lo toca davi. Cada uno pone desde el primer día `@PreAuthorize` con su rol en sus endpoints. No hacen nada hasta que HU-02 active la seguridad por método, y ese día empiezan a funcionar sin tocar nada.
+2. **Usuario actual provisional.** HU-01 crea un servicio `UsuarioActual` que de momento devuelve el usuario `user` del DataSeed. Todo lo que sea "mío" (perfil, favoritos, realizaciones, estadísticas) lo usa. Cuando llegue el JWT solo cambia esa clase.
+3. **Front sin login.** Los guards y el interceptor dejan pasar todo, así que se puede entrar en `/app/...` y `/admin/...` directamente.
+4. **Datos.** El DataSeed ya trae 3 usuarios, tests, 1 realización y 2 favoritos. Quien necesite más los añade al final en un bloque con su nombre.
+5. **Cada uno es dueño de sus ficheros**: un service/controller por HU. Por ejemplo, el historial de realizaciones va separado del de realizar test.
+6. **API.md manda.** Si cambias un DTO, cambias back + interface + API.md en el mismo PR y avisas.
+
+#### Dependencias que no se pueden quitar
+- **HU-01 (layout y componentes comunes)** la necesitan todos. Va el 14–15/12 y, mientras tanto, se maqueta sin layout.
+- **HU-02 (JWT)** la necesitan todos al final. Se cubre con las reglas 1–3 y debe estar mergeada antes del 18/12.
+- **HU-06 → HU-07/HU-08**: Javi trabaja con las realizaciones del DataSeed.
+- **HU-11 necesita `GET /preguntas` de HU-10**: ese endpoint es el primer PR de perezacmar25-cpu. Mientras, raul hace el listado, el detalle y el borrado.
+
+#### Reparto
+| Persona | HU (en este orden) | Puntos |
+|---|---|---|
+| davidiazstoica05-ux | 01, 02, 03, 13 | 17 |
+| perezacmar25-cpu | 10, 06, 12 | 18 |
+| raul2703 | 04, 11, 05 | 16 |
+| Javi | 07, 08, 09 | 18 |
+
+Calendario: integración el 21/12, pruebas el 22/12 y tag v1.0 el 22 por la tarde. WIP máximo de 2 por persona.
+
+#### Historias
+**HU-01 · Preparar la base común** (davi, S)
+Back: `UsuarioActual` provisional · comprobar perfiles dev/prod
+Front: layouts USER y ADMIN con menú · paginador · diálogo de confirmación · avisos de error Problem Details
+Repo: proteger develop/main con 2 aprobaciones · plantilla de PR · carpetas `ia/<nombre>`
+
+**HU-02 · Registrarse e iniciar sesión con JWT** (davi, L)
+Back: servicio JWT + filtro · SecurityConfig stateless + seguridad por método · UserDetailsService · `POST /auth/register` (409 si hay duplicados) · `POST /auth/login` · 401/403 como Problem Details · `UsuarioActual` real
+Front: AuthService · Login y Registro con Reactive Forms · completar guards e interceptor (un 401 cierra sesión) · redirección por rol y botón Salir
+
+**HU-03 · Gestionar mi perfil, contraseña y baja** (davi, M)
+Back: `GET/PUT /auth/me` · `PUT /auth/password` · `DELETE /auth/me` (baja lógica)
+Front: U9 con formulario de datos y de contraseña · U10 diálogo de baja
+
+**HU-04 · Buscar tests en el catálogo** (raul, M)
+Back: `GET /tests?q=&etiqueta=` paginado · el USER solo ve los publicados · grafo de entidad para etiquetas
+Front: TestService · U2 con buscador, filtro y paginador · U3 detalle con "Empezar"
+
+**HU-05 · Marcar tests como favoritos** (raul, S)
+Back: `GET /favoritos` · `PUT/DELETE /favoritos/{testId}` · campo `favorito` en TestResumenResponse
+Front: botón corazón reutilizable en U2/U3 · U11 Mis favoritos
+
+**HU-06 · Realizar un test y ver el resultado** (perez, L)
+Back: `POST /tests/{id}/realizaciones` sin revelar las correctas · `POST /realizaciones/{id}/finalizar` con la corrección de API.md (409 si ya está finalizada) · `GET /realizaciones/{id}` · tests unitarios de la corrección
+Front: RealizacionService · U4 con navegación, temporizador y confirmación · U5 nota y corrección por pregunta
+
+**HU-07 · Consultar y borrar el historial de realizaciones** (Javi, M)
+Back (controller propio): `GET /realizaciones/mias` · `DELETE /realizaciones/{id}` · `GET /admin/realizaciones` con filtros
+Front: U6 + U7 · A12 + A13
+
+**HU-08 · Ver mis estadísticas y el inicio** (Javi, L)
+Back: `GET /estadisticas/mias?ultimas=10|20|50` · más realizaciones en el DataSeed
+Front: librería de gráficos · U1 con tarjeta de aciertos/fallos y filtro 10/20/50 · U8 con gráficas de línea, barras y donut
+
+**HU-09 · Gestionar usuarios (admin)** (Javi, M)
+Back: CRUD de `/usuarios` paginado (contraseña cifrada, 409 si hay duplicados, no puede borrarse a sí mismo)
+Front: A14 a A17
+
+**HU-10 · Gestionar el banco de preguntas** (perez, L)
+Back: **primer PR `GET /preguntas`** · `GET {id}` · POST/PUT con opciones (mínimo 2 y al menos 1 correcta) · DELETE con 409 si está en un test
+Front: PreguntaService · A6, A7 · A8 con FormArray de opciones · A9
+
+**HU-11 · Gestionar tests (admin)** (raul, L)
+Back: POST/PUT `/tests` con preguntas, puntuación y etiquetas · DELETE (decidir 409 o cascada)
+Front: A2, A3 · A4 con selector de preguntas y puntuaciones · A5
+
+**HU-12 · Gestionar etiquetas** (perez, S)
+Back: POST/PUT/DELETE `/etiquetas` (409 si el nombre está repetido) · Front: A10 con nombre y color · A11
+
+**HU-13 · Ver el panel de administración** (davi, S)
+Revisar `GET /admin/resumen` · A1 con tarjetas y accesos
+
+**HU-14 · Entregar la v1.0** (todos, coordina davi)
+Exportaciones de IA en `ia/<nombre>` · README · prueba con los dos roles el 22/12 · merge a main y tag `v1.0` en los dos repos
+
+En el fichero adjunto están los checklists completos, tal cual irán en las issues.
+
+**Antes de pasarlo a GitHub, dime una cosa:** como el trabajo es multirepo, te propongo crear **una issue por HU en cada repo** (por ejemplo "HU-06 · Realizar test [back]" y "[front]"), cada una con su checklist, enlazadas entre sí y las dos en el kanban. Así se respeta "issue → rama → PR" en cada repo. La otra opción es una sola tarjeta por HU en el repo del back. Cuando me des el visto bueno (y me digas cuál de las dos prefieres), lo creo todo.
+
+*Adjunto: historias-usuario-v1.0.md*
+
+### 14/12/2026 18:36 · davi · ⌨️ escrito
+
+> necesito el visto bueno de mis compañeros y te digo. De mientras ¿Puedes hacerme una estimación del tiempo que tomara, con ayuda de la IA (No haciendolo todo sino como apoyo) de cada HU?
+
+### 14/12/2026 18:36 · Claude
+
+Os sale una carga de unas **26–29 horas por persona**, más unas 4 h de revisar PRs y 2–3 h de integración al final. Hasta el 22/12 tenéis 7 días lectivos: a unas 4–5 h al día es justo pero cabe. No hay margen para empezar tarde, así que HU-01 y el `GET /preguntas` deberían estar mañana.
+
+He supuesto que la IA os ayuda con el código repetitivo (DTOs, formularios, CSS, consultas) y a explicaros errores, pero que cada uno escribe y entiende la lógica.
+
+| HU | Back | Front | Total |
+|---|---|---|---|
+| **davi** | | | **28 h** |
+| HU-01 Base común | 1 h | 4 h | 6 h (+1 h repo) |
+| HU-02 Login + JWT | 6 h | 6 h | 12 h |
+| HU-03 Perfil y baja | 3 h | 4 h | 7 h |
+| HU-13 Panel admin | 1 h | 2 h | 3 h |
+| **perezacmar25-cpu** | | | **29 h** |
+| HU-10 Preguntas | 4 h | 7 h | 11 h |
+| HU-06 Realizar test | 6 h | 7 h | 13 h |
+| HU-12 Etiquetas | 2 h | 3 h | 5 h |
+| **raul2703** | | | **26 h** |
+| HU-04 Catálogo | 3 h | 5 h | 8 h |
+| HU-11 Tests admin | 5 h | 7 h | 12 h |
+| HU-05 Favoritos | 3 h | 3 h | 6 h |
+| **Javi** | | | **28 h** |
+| HU-07 Historial | 3 h | 4 h | 7 h |
+| HU-08 Estadísticas | 5 h | 7 h | 12 h |
+| HU-09 Usuarios | 4 h | 5 h | 9 h |
+| **HU-14 Entrega** | | | 2–3 h cada uno |
+
+**Dónde ayuda la IA y dónde no:**
+- **Ahorra más tiempo** en los CRUD de admin (HU-09, HU-12), en maquetar desde el Figma y en los DTOs y validaciones. Ahí podéis ir un 40–50 % más rápido.
+- **Ahorra menos** en la configuración del JWT (HU-02), la corrección con penalización (HU-06) y las consultas agregadas de estadísticas (HU-08). Lo que más tiempo se lleva ahí es depurar (CORS, 401/403, cálculos que no cuadran) y entender lo que hacéis, porque el profesor os puede preguntar por cualquier bloque. Por eso esas tres HU son las de más horas.
+
+**Riesgos:** HU-02 es la crítica. Si el 17/12 no está mergeada, se retrasa la integración de todos. Si vais con retraso, estas son las cosas que se pueden recortar sin incumplir el guion: el temporizador de U4, los filtros de A12 y el campo `favorito` dentro de la tarjeta (bastaría con usar el listado de U11).
+
+Cuando tengas el visto bueno del equipo, me dices y lo paso a GitHub.
+
+### 15/12/2026 09:42 · davi · ⌨️ escrito
+
+> molinahejav26-ops es el nombre de git de javi.
+> Añade las issues acordadas a cada una con su checklist ¿Puedes añadirla tambien al kanban? Aunque aun no esta creado
+
+### 15/12/2026 09:42 · Claude
+
+Voy primero a comprobar los permisos en los dos repos y luego creo las issues.
+
+### 15/12/2026 09:44 · Claude
+
+Ya están creadas las **27 issues**. Cada HU tiene una issue en cada repo: el número coincide en los dos (HU-01 es la #4 y HU-13 la #16) y HU-14 (entrega) es la [#17 del back](https://github.com/davidiazstoica05-ux/optify-backend/issues/17). Cada issue lleva su checklist, el responsable, la talla, la estimación en horas, las dependencias, las reglas del equipo y el enlace a su pareja back/front. Las he etiquetado con `historia de usuario` y `talla S/M/L`.
+[Issues del back](https://github.com/davidiazstoica05-ux/optify-backend/issues) · [Issues del front](https://github.com/davidiazstoica05-ux/opify-frontend/issues)
+
+**Lo que tienes que hacer tú:**
+
+1. **Raúl.** GitHub no me deja asignarle porque todavía no es colaborador de los repos (o no ha aceptado la invitación). Invítale en *Settings → Collaborators* de los dos repos y después asígnale las **#7, #8 y #14** de cada repo (o avísame y lo hago yo). Javi ya está asignado con `molinahejav26-ops`.
+
+2. **El kanban.** Mi acceso no permite crear ni modificar GitHub Projects, así que tendrás que crearlo tú. Son unos 5 minutos:
+   1. En tu perfil, entra en **Projects → New project → plantilla "Board"** y ponle de nombre "Opify v1.0".
+   2. En la columna Todo pulsa **+ Add item** y escribe `#`. Elige *optify-backend*, marca todas las issues y pulsa *Add selected items*. Repite con *opify-frontend*.
+   3. En **⋯ → Workflows**, deja activos "Item closed → Done" y "Pull request merged → Done". Activa también "Auto-add to project" con el filtro `is:issue,pr is:open` para que las issues nuevas entren solas. Si en tu plan solo hay un auto-add, ponlo en el back.
+   4. Añade la columna "In review". En "In progress", pulsa **⋯ → Set limit** y pon **8** (2 por persona).
+   5. En **⋯ → Settings → Manage access**, añade a los tres compañeros con permiso Write. En cada repo, ve a la pestaña *Projects → Link a project* para que el tablero aparezca allí.
+
+Un detalle: en la memoria del proyecto pone que la protección de `main`/`develop` está con **1 aprobación**, pero el guion pide **2** y las issues dicen 2. Te recomiendo subirlo a 2 en el ruleset.
 
 ## Anexo. Resumen del modelo de datos inicial
 
